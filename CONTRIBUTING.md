@@ -1,0 +1,39 @@
+# Contributing to Abyssal Whale
+
+Thanks for helping improve the theme. Bug reports, compatibility updates and focused palette refinements are welcome.
+
+## Scope
+
+Abyssal Whale is intentionally a static, dark-only DSH theme. Changes should preserve that scope:
+
+- no animations, timers, canvas/WebGL layers, pointer tracking or wallpaper mode;
+- no runtime dependencies, remote assets, custom fonts or network requests;
+- no modifications to DSH core files or private DOM selectors;
+- no copied official DeepSeek artwork or third-party theme assets.
+
+Palette, accessibility, DSH token compatibility, documentation and test improvements are in scope.
+
+## Development
+
+Use Node.js 24. There is nothing to install.
+
+```sh
+node scripts/check.mjs
+node --test
+```
+
+`npm run validate` runs both checks. Please also check any visual change in the real DSH Desktop or Web client with the theme enabled. Include the DSH version, operating system and window size in the pull request description.
+
+When a DSH update adds semantic theme tokens, update [`tests/upstream-theme-tokens.json`](tests/upstream-theme-tokens.json) from the target version's installed theme stylesheets, add the matching palette entries in `client.js`, and update the compatibility section of the README.
+
+## Pull requests
+
+- Open an issue before larger palette or behavior changes.
+- Keep a pull request focused on one concern.
+- Update `CHANGELOG.md` for user-facing changes.
+- Screenshots must use neutral content and must not include private session titles, paths or other personal data.
+- Do not weaken tests or validation to make a change pass.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).

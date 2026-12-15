@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = file => readFileSync(path.join(ROOT, file), 'utf8');
+const pkg = JSON.parse(read('package.json'));
+
+assert.equal(pkg.name, 'dsh-abyssal-whale');
+assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
+assert.equal(pkg.type, 'module');
+assert.equal(pkg.license, 'MIT');
+assert.equal(pkg.engines?.dsh, '^0.3.0-rc.2');
+assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml');
+assert.equal(pkg.dsh?.client?.platform, 'web');
+assert.equal(pkg.dsh?.client?.immediately, true);
+assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-conversation'));
+assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-theme'));
+assert.equal(pkg.repository?.url, 'git+https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale.git');
+
+for (const [subpath, target] of Object.entries(pkg.exports)) {
+  if (subpath.includes('*')) {
+    const dir = path.dirname(target);
+    assert.ok(existsSync(path.join(ROOT, dir)), `export directory ${dir}`);
+    assert.ok(readdirSync(path.join(ROOT, dir)).some(name => name.endsWith('.json')), `export files in ${dir}`);
+  } else {
+    assert.ok(existsSync(path.join(ROOT, target)), `export ${subpath} -> ${target}`);
+  }
+}
+
+const requiredFiles = ['index.js', 'client.js', 'cordis.patch.yml', 'icon.png', 'art/hero.webp', 'docs/preview.webp', 'README.md', 'LICENSE', 'locale/en.json'];
+for (const file of requiredFiles) assert.ok(existsSync(path.join(ROOT, file)), `required file ${file}`);
+for (const entry of pkg.files) {
+  if (entry.includes('*')) {
+    const dir = path.dirname(entry);
+    assert.ok(existsSync(path.join(ROOT, dir)), `packaged directory ${dir}`);
+    assert.ok(readdirSync(path.join(ROOT, dir)).length > 0, `packaged directory ${dir} is not empty`);
+  } else {
+    assert.ok(existsSync(path.join(ROOT, entry)), `packaged entry ${entry}`);
+  }
+}
+
+const patch = read('cordis.patch.yml');
+assert.match(patch, /^- insert:\s*$/m);
+assert.match(patch, /^\s+- id: abyssal-whale\s*$/m);
+assert.match(patch, /^\s+name: dsh-abyssal-whale\s*$/m);
+
+const client = read('client.js');
+assert.equal((client.match(/window\.__ModuleLoader__\.load\(/g) ?? []).length, 1);
+assert.ok(client.includes("id: 'dsh-abyssal-whale'"));
+assert.ok(!/from ['"]@deepseek-ai\//.test(client), 'no direct Harness package imports');
+assert.ok(!/\bimport\s|\bexport\s+(function|const|default)/.test(client), 'client artifact has no ESM syntax');
+assert.ok(!/https?:\/\//.test(client), 'client makes no external references');
+assert.ok(!/setInterval|setTimeout|requestAnimationFrame|fetch\(|WebSocket|XMLHttpRequest|localStorage/.test(client));
+
+const icon = readFileSync(path.join(ROOT, 'icon.png'));
+const iconBytes = icon.length;
+assert.ok(iconBytes <= 256 * 1024, 'plugin icon within DSH 256 KiB limit');
+assert.deepEqual([...icon.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'icon is a PNG');
+assert.equal(icon.readUInt32BE(16), 512, 'icon width');
+assert.equal(icon.readUInt32BE(20), 512, 'icon height');
+assert.equal(icon[25], 6, 'icon has an alpha channel');
+
+const hero = readFileSync(path.join(ROOT, 'art/hero.webp'));
+assert.equal(hero.subarray(0, 4).toString('ascii'), 'RIFF');
+assert.equal(hero.subarray(8, 12).toString('ascii'), 'WEBP');
+assert.ok(hero.length < 300 * 1024, 'hero artwork is a compact web asset');
+
+const preview = readFileSync(path.join(ROOT, 'docs/preview.webp'));
+assert.equal(preview.subarray(0, 4).toString('ascii'), 'RIFF');
+assert.equal(preview.subarray(8, 12).toString('ascii'), 'WEBP');
+assert.ok(preview.length > 20 * 1024 && preview.length < 1024 * 1024, 'README preview is a compact real screenshot');
+assert.match(read('README.md'), /^!\[Abyssal Whale applied to the DeepSeek Harness home screen\]\(docs\/preview\.webp\)$/m);
+
+const embeddedHero = client.match(/const HERO_IMAGE = "(data:image\/webp;base64,[A-Za-z0-9+/=]+)"/);
+const embeddedIcon = client.match(/const ICON_IMAGE = "(data:image\/png;base64,[A-Za-z0-9+/=]+)"/);
+assert.ok(embeddedHero && embeddedIcon, 'artwork is embedded as data URLs');
+assert.deepEqual(Buffer.from(embeddedHero[1].split(',')[1], 'base64'), hero, 'embedded hero matches art/hero.webp');
+assert.deepEqual(Buffer.from(embeddedIcon[1].split(',')[1], 'base64'), icon, 'embedded icon matches icon.png');
+
+const meta = JSON.parse(read('locale/en.json')).meta;
+assert.ok(meta.title.length > 0 && meta.description.length > 40, 'plugin display metadata is present');
+assert.equal(meta.detail, undefined, 'the README is the detail document');
+
+const license = read('LICENSE');
+assert.match(license, /^MIT License\n\nCopyright \(c\) 2026 Michael Gasperini\n/);
+
+const workflowPath = path.join(ROOT, '.github/workflows/ci.yml');
+if (existsSync(workflowPath)) {
+  const workflow = readFileSync(workflowPath, 'utf8');
+  assert.match(workflow, /permissions:\s*\n\s+contents: read/);
+  assert.match(workflow, /node scripts\/check\.mjs/);
+  assert.match(workflow, /node --test/);
+}
+
+assert.ok(!read('package.json').includes('"dependencies"'), 'no runtime dependencies');
+
+console.log(`Manifest OK: ${pkg.name}@${pkg.version}, DSH ${pkg.engines.dsh}`);
+console.log(`Checked ${requiredFiles.length} required files, ${pkg.files.length} package entries, icon ${iconBytes} bytes.`);

@@ -1,0 +1,69 @@
+{
+  "name": "dsh-abyssal-whale",
+  "version": "1.0.0",
+  "description": "OLED-first static pixel-art theme for DeepSeek Harness",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "theme",
+    "dark-theme",
+    "oled",
+    "pixel-art"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/issues"
+  },
+  "homepage": "https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale#readme",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.png",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.png",
+    "art/hero.webp",
+    "docs",
+    "scripts",
+    "tests",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node scripts/check.mjs",
+    "validate": "node scripts/check.mjs && node --test"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-theme"
+      ]
+    }
+  }
+}

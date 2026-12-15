@@ -1,0 +1,104 @@
+# Abyssal Whale: DeepSeek Harness theme
+
+[![CI](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/TheStreamCode/deepseek-harness-theme-abyssal-whale?display_name=tag)](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-4d6bfe.svg)](LICENSE)
+
+**Abyssal Whale is an unofficial, static, OLED-first pixel-art dark theme for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH).** It ships as an installable DeepSeek Harness theme plugin bundle: true-black surfaces, deep cobalt light, and original pixel-art whale artwork on the blank home screen.
+
+![Abyssal Whale applied to the DeepSeek Harness home screen](docs/preview.webp)
+
+Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no network requests. The artwork is embedded directly in the client bundle as optimized image data.
+
+## At a glance
+
+| | |
+| --- | --- |
+| Package | `dsh-abyssal-whale` 1.0.0 |
+| Type | DeepSeek Harness theme plugin bundle (Client UI + no-op Host seat) |
+| Style | Dark only, static, OLED-first, original pixel art |
+| Verified with | DSH `0.3.0-rc.2` Desktop on Windows 11 |
+| Runtime dependencies | None |
+| Network calls | None |
+
+## What it changes
+
+- A true-black `#000000` base, pure-black sidebar and OLED-friendly blue-black raised surfaces.
+- A complete dark semantic palette for DSH: text, borders, buttons, inputs, sidebar, onboarding, settings cards, menus, bubbles, code, diffs, JSON tree, charts, tooltips, scrollbars, focus ring, Shiki syntax colors and the sidebar glass tokens used on macOS.
+- An original pixel-art whale, star field and pixel moon on the blank home, with a matching compact whale mark before the headline and a matching plugin icon.
+- Native DSH typography, spacing and controls are left untouched. The theme only changes color and adds its own home illustration.
+
+The stock click-triggered home whale is replaced by the theme's static scene while Abyssal Whale is active, so there is no second animation or overlapping artwork. The scene is shown on the blank standalone home only. Active conversations and reading views stay on pure black.
+
+## Requirements and compatibility
+
+- DeepSeek Harness `0.3.0-rc.2`, the running version this release was built and verified against.
+- The package declares `engines.dsh: "^0.3.0-rc.2"`.
+- Verified on DSH Desktop on Windows 11. Other hosts and platforms have not been verified.
+
+## Install
+
+### From GitHub
+
+1. Open **Plugins** in the DSH sidebar.
+2. Choose **Add plugin**.
+3. Paste the repository address `https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale` and start the installation.
+4. Keep the installed bundle switched on.
+
+### From a release
+
+Download `dsh-abyssal-whale-1.0.0.tgz` from [Releases](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases), extract it, and point **Add plugin** at the extracted `package` folder. A local clone of this repository can be selected the same way.
+
+The bundle has no runtime dependencies and no build step. It is installed and enabled by DSH but remains a normal third-party theme plugin: it makes no calls to any external service.
+
+If the page was already open when the bundle was first installed and the theme has not appeared, reload it once. Later enable/disable changes follow DSH's live plugin updates.
+
+## Using the theme
+
+Enabling the bundle activates Abyssal Whale. Disabling it removes the palette overrides, styles and artwork immediately and returns DSH to its stock dark appearance, from which Appearance can be used normally again.
+
+DSH's Appearance setting persists only its built-in `light`, `dark` and `system` choices; it does not store third-party theme IDs. For that reason Abyssal Whale is implemented as a palette override layer and **enforces dark while enabled**. It does not add a fourth card to Appearance. While enabled, DSH's built-in Dark preference is forced and persisted, and choosing Light or System is overridden until the bundle is switched off in **Plugins**. Disabling the bundle leaves the built-in preference on Dark; choose another option in Appearance if wanted.
+
+## Palette
+
+| Role | Color |
+| --- | --- |
+| Base, sidebar, presentation stage | `#000000` |
+| Raised surfaces | `#050d18`, `#081422`, `#0d2033` |
+| Primary, secondary, tertiary text | `#eaf3ff`, `#b4c6dc`, `#8ca3bd` |
+| DeepSeek-inspired cobalt, links, cyan highlight | `#4d6bfe`, `#78b7ff`, `#6ee7e3` |
+| Success, warning, error, done | `#56d9a0`, `#efc46b`, `#ff7e8c`, `#b9a2ff` |
+
+Large surfaces are true black or very low luminance. Bright pixels are reserved for text, state indicators and the small parts of the illustration that earn them. Main semantic text/background and syntax pairs are checked against WCAG AA in the test suite. The host's intentionally low-contrast `label-dimmed` token is reserved for disabled content and is kept dim.
+
+## Design notes
+
+- The whale, moon, stars and emblem are original artwork supplied for this theme: a 1672 × 941 pixel-art scene and its 512 × 512 transparent emblem. No DeepSeek logo file, opencode asset or third-party image is bundled.
+- The scene is embedded as a compact WebP data URL and is also kept in [`art/hero.webp`](art/hero.webp). The hero mark and plugin icon use the same transparent PNG data embedded in the bundle and exported as `icon.png`. There are no external image requests, fonts, scripts or filters.
+- The project was inspired by the pixel-art deep-sea direction shown in community themes and by [Harness Whale Wallpaper](https://github.com/HeShen-1/deepseek-whale-wallpaper), a separate live dot-matrix wallpaper plugin. That project is not a dependency and no code or assets from it are used here.
+- The plugin icon is the whale emblem cropped, centered in a transparent square and sized to stay readable in Plugin Manager.
+
+## Development
+
+Requires Node.js 24. There are no dependencies to install. Scripts and tests are included in the published package, so the same checks run from an unpacked release tarball.
+
+```sh
+node scripts/check.mjs
+node --test
+```
+
+`npm run validate` runs both. The tests load the real `client.js` through a small harness of the DSH module-loader contract and cover registration, theme enforcement, the static artwork, cleanup, token coverage, contrast and manifest constraints. CI runs the same checks on every push and pull request.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution scope and checks, and [CHANGELOG.md](CHANGELOG.md) for release history.
+
+## Uninstall
+
+Open **Plugins**, find **Abyssal Whale** and uninstall it. Removing the bundle restores the stock DSH palette and the stock home decoration. The built-in appearance preference remains dark; choose another option in Appearance if wanted.
+
+## License
+
+[MIT](LICENSE) © 2026 Michael Gasperini.
+
+Security reports are handled privately as described in [SECURITY.md](SECURITY.md).
+
+This is an unofficial community theme. It is not affiliated with or endorsed by DeepSeek. DeepSeek and DeepSeek Harness are trademarks of their respective owners.

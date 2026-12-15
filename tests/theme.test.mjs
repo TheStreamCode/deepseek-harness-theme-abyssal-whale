@@ -1,0 +1,307 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CLIENT = readFileSync(path.join(ROOT, 'client.js'), 'utf8');
+const UPSTREAM = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'upstream-theme-tokens.json'), 'utf8'));
+const EXTRA_TOKENS = [
+  '--shiki-foreground', '--shiki-background', '--shiki-token-constant', '--shiki-token-string',
+  '--shiki-token-comment', '--shiki-token-keyword', '--shiki-token-parameter', '--shiki-token-function',
+  '--shiki-token-string-expression', '--shiki-token-punctuation', '--shiki-token-link',
+  '--dsw-focus-ring-color',
+];
+
+function element(type, props, ...children) {
+  return { element: true, type, props: props ?? {}, children: children.flat(Infinity) };
+}
+
+function loadDefinition() {
+  let definition;
+  const fakeReact = { createElement: element };
+  const sandbox = {
+    window: { __ModuleLoader__: { load(value) { definition = value; } } },
+  };
+  vm.runInNewContext(CLIENT, sandbox, { filename: 'client.js' });
+  assert.ok(definition, 'the module loader receives a definition');
+  return { definition, sandbox, factory: () => definition.factory((name) => {
+    assert.equal(name, 'react');
+    return fakeReact;
+  }) };
+}
+
+function makeHarness(initialPreference) {
+  const state = {
+    preference: initialPreference,
+    setThemeCalls: [],
+    tokenCalls: [],
+    styleElements: [],
+    effects: [],
+    listeners: new Map(),
+    onDisposers: [],
+    registrations: [],
+    injections: [],
+  };
+  const document = {
+    createElement(tag) {
+      assert.equal(tag, 'style');
+      const style = { id: '', textContent: '', removed: false, remove() { this.removed = true; } };
+      return style;
+    },
+    head: { appendChild(style) { state.styleElements.push(style); } },
+  };
+  const theme = {
+    getTheme() { return { preference: state.preference }; },
+    setTheme(id) {
+      state.setThemeCalls.push(id);
+      if (state.preference === id) return;
+      state.preference = id;
+      for (const listener of state.listeners.get('theme/change') ?? []) listener({ preference: id });
+    },
+    overrideTokens(source, tokens) {
+      state.tokenCalls.push({ source, tokens });
+      return () => { state.tokenCalls[state.tokenCalls.length - 1].disposed = true; };
+    },
+  };
+  const ctx = {
+    effect(factory, label) {
+      const dispose = factory();
+      state.effects.push({ label, dispose });
+      return dispose;
+    },
+    on(event, listener) {
+      if (!state.listeners.has(event)) state.listeners.set(event, []);
+      state.listeners.get(event).push(listener);
+      const dispose = () => state.listeners.set(event, state.listeners.get(event).filter(value => value !== listener));
+      state.onDisposers.push(dispose);
+      return dispose;
+    },
+    theme,
+    slots: {
+      inject(name, factory) {
+        const dispose = factory();
+        state.injections.push({ name, dispose });
+        return dispose;
+      },
+      register(options, component) {
+        const entry = { options, component, disposed: false };
+        state.registrations.push(entry);
+        return () => { entry.disposed = true; };
+      },
+    },
+  };
+  return { ctx, state, document };
+}
+
+function run(initialPreference = 'light') {
+  const { definition, sandbox, factory } = loadDefinition();
+  const plugin = factory();
+  const harness = makeHarness(initialPreference);
+  sandbox.document = harness.document;
+  plugin.apply(harness.ctx);
+  return { definition, plugin, ...harness };
+}
+
+function allElements(node, out = []) {
+  if (Array.isArray(node)) {
+    for (const item of node) allElements(item, out);
+  } else if (node && node.element === true) {
+    if (typeof node.type === 'function') {
+      return allElements(node.type({ ...node.props, children: node.children }), out);
+    }
+    out.push(node);
+    for (const child of node.children) allElements(child, out);
+  }
+  return out;
+}
+
+function registration(state, slotName) {
+  const found = state.registrations.find(({ options }) => options.name === slotName);
+  assert.ok(found, `registers ${slotName}`);
+  return found;
+}
+
+function hexToRgb(value) {
+  const match = /^#([0-9a-f]{6})$/i.exec(value);
+  if (!match) throw new Error(`expected a solid hex colour, got ${value}`);
+  const raw = match[1];
+  return [0, 2, 4].map(index => Number.parseInt(raw.slice(index, index + 2), 16));
+}
+
+function luminance(value) {
+  const channels = hexToRgb(value).map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrast(a, b) {
+  const [high, low] = [luminance(a), luminance(b)].sort((left, right) => right - left);
+  return (high + 0.05) / (low + 0.05);
+}
+
+test('the client artifact uses the DSH module-loader contract', () => {
+  const { definition, plugin } = run();
+  assert.equal(definition.id, 'dsh-abyssal-whale');
+  assert.equal(typeof definition.factory, 'function');
+  assert.deepEqual([...plugin.inject], ['slots', 'theme']);
+  assert.equal(typeof plugin.apply, 'function');
+});
+
+test('applying registers one complete, scheme-paired palette layer', () => {
+  const { state } = run();
+  assert.equal(state.tokenCalls.length, 1);
+  const { source, tokens } = state.tokenCalls[0];
+  assert.equal(source, 'dsh-abyssal-whale');
+  const names = Object.keys(tokens);
+  assert.ok(names.length >= 160, `expected a full token set, got ${names.length}`);
+  for (const token of UPSTREAM.tokens) assert.ok(token in tokens, `covers ${token}`);
+  for (const token of EXTRA_TOKENS) assert.ok(token in tokens, `covers ${token}`);
+  for (const [name, pair] of Object.entries(tokens)) {
+    assert.match(name, /^--/);
+    assert.ok(name.startsWith('--dsw-') || name.startsWith('--shiki-'), `unexpected token ${name}`);
+    assert.equal(typeof pair.light, 'string', `${name} light is a string`);
+    assert.equal(typeof pair.dark, 'string', `${name} dark is a string`);
+    assert.ok(pair.light.length > 0 && pair.light === pair.dark, `${name} mirrors its dark value in light mode`);
+  }
+  for (const name of names) assert.equal(name.startsWith('--dsw-static-'), false, 'raw primitives are not overridden');
+});
+
+test('the theme forces dark and reasserts it after a later preference change', () => {
+  const { state } = run('light');
+  assert.deepEqual(state.setThemeCalls, ['dark']);
+  assert.equal(state.preference, 'dark');
+  state.setThemeCalls.length = 0;
+  state.listeners.get('theme/change')[0]({ preference: 'dark' });
+  assert.deepEqual(state.setThemeCalls, []);
+  state.preference = 'light';
+  state.listeners.get('theme/change')[0]({ preference: 'light' });
+  assert.deepEqual(state.setThemeCalls, ['dark']);
+  assert.equal(state.preference, 'dark');
+});
+
+test('the static scene replaces the stock decorative whale layer and keeps children', () => {
+  const { state } = run();
+  const frame = registration(state, 'conversation.hero.frame');
+  assert.equal(frame.options.id, 'pixel-whale');
+  assert.equal(frame.options.priority, -1, 'a lower priority shadows the shipped layer at priority 0');
+  const child = { marker: 'wrapped-content' };
+  const rendered = frame.component({ hero: true, children: child });
+  const nodes = allElements(rendered);
+  const art = nodes.find(node => node.type === 'img' && node.props.className === 'dsh-aw-art');
+  assert.ok(art, 'hero rendering contains the pixel-art image');
+  assert.match(art.props.src, /^data:image\/webp;base64,/);
+  assert.equal(art.props.alt, '');
+  assert.equal(art.props.width, 1672);
+  assert.equal(art.props.height, 941);
+  assert.equal(art.props.draggable, false);
+  assert.ok(rendered.children.includes(child), 'children are rendered');
+  assert.ok(nodes.some(node => node.props.className === 'dsh-aw-scene'));
+  assert.equal(nodes.some(node => ['svg', 'canvas', 'script', 'iframe'].includes(node.type)), false);
+
+  const idle = frame.component({ hero: false, children: child });
+  assert.equal(allElements(idle).some(node => node.type === 'img'), false);
+  assert.ok(idle.children.includes(child));
+});
+
+test('the hero emblem occupies the brand slot and follows the requested size', () => {
+  const { state } = run();
+  const mark = registration(state, 'conversation.hero.brand.mark');
+  const at28 = allElements(mark.component({ size: 28 })).find(node => node.type === 'img');
+  assert.ok(at28);
+  assert.equal(at28.props.width, 28);
+  assert.equal(at28.props.height, 28);
+  assert.equal(at28.props.alt, '');
+  assert.equal(at28.props.draggable, false);
+  assert.match(at28.props.src, /^data:image\/png;base64,/);
+  assert.ok(at28.props.src.length > 1000);
+  const fallback = allElements(mark.component({})).find(node => node.type === 'img');
+  assert.equal(fallback.props.width, 32);
+});
+
+test('the stylesheet is present locally and contains no motion or network primitives', () => {
+  const { state } = run();
+  assert.equal(state.styleElements.length, 1);
+  const style = state.styleElements[0];
+  assert.equal(style.id, 'dsh-abyssal-whale-style');
+  assert.match(style.textContent, /\.dsh-aw-scene\b/);
+  assert.match(style.textContent, /\.dsh-aw-art\b/);
+  assert.doesNotMatch(style.textContent, /@keyframes|\banimation\b|\btransition\b/);
+  assert.doesNotMatch(style.textContent, /url\(|@import/);
+  const heightAt = style.textContent.indexOf('@media (max-height: 760px)');
+  const tabletAt = style.textContent.indexOf('@media (max-width: 960px)');
+  const mobileAt = style.textContent.indexOf('@media (max-width: 640px)');
+  assert.ok(heightAt !== -1 && heightAt < tabletAt && tabletAt < mobileAt, 'width breakpoints override the short-window rule');
+  assert.doesNotMatch(CLIENT, /setInterval|setTimeout|requestAnimationFrame|WebSocket|XMLHttpRequest|fetch\(/);
+  assert.doesNotMatch(CLIENT, /from ['"]@deepseek-ai\//);
+  assert.doesNotMatch(CLIENT, /<script|<image/);
+});
+
+test('disposal removes the styles, palette layer and slot contributions', () => {
+  const { state } = run();
+  for (const effect of state.effects) effect.dispose();
+  assert.equal(state.styleElements[0].removed, true);
+  assert.equal(state.tokenCalls[0].disposed, true);
+  for (const injection of state.injections) injection.dispose();
+  for (const dispose of state.onDisposers) dispose();
+  assert.ok(state.registrations.every(entry => entry.disposed), 'slot registrations are released');
+  assert.equal(state.listeners.get('theme/change').length, 0, 'theme change listeners are released');
+  assert.equal(state.effects.length, 2);
+});
+
+test('large surfaces are true black or very low luminance', () => {
+  const { state } = run();
+  const tokens = state.tokenCalls[0].tokens;
+  const value = name => tokens[name].dark;
+  assert.equal(value('--dsw-alias-bg-base'), '#000000');
+  assert.equal(value('--dsw-alias-bg-presentation-stage'), '#000000');
+  assert.equal(value('--dsw-specific-sidebar-fill'), '#000000');
+  for (const name of ['--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-bg-layer-3', '--dsw-alias-bg-overlay']) {
+    assert.ok(luminance(value(name)) < 0.05, `${name} remains an OLED-friendly dark surface`);
+  }
+});
+
+test('primary semantic colour pairs meet WCAG AA contrast', () => {
+  const { state } = run();
+  const tokens = Object.fromEntries(Object.entries(state.tokenCalls[0].tokens).map(([name, pair]) => [name, pair.dark]));
+  const bgs = ['--dsw-alias-bg-base', '--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-bg-overlay', '--dsw-specific-bubble', '--dsw-specific-input-major'];
+  const text = ['--dsw-alias-label-primary', '--dsw-alias-label-secondary', '--dsw-alias-label-tertiary', '--dsw-alias-link'];
+  for (const bg of bgs) {
+    for (const fg of text) {
+      const ratio = contrast(tokens[fg], tokens[bg]);
+      assert.ok(ratio >= 4.5, `${fg} on ${bg}: ${ratio.toFixed(2)}:1`);
+    }
+  }
+  for (const fg of ['--dsw-alias-state-business-primary', '--dsw-alias-state-success-primary', '--dsw-alias-state-warn-primary', '--dsw-alias-state-error-primary', '--dsw-alias-state-done-primary']) {
+    for (const bg of ['--dsw-alias-bg-base', '--dsw-alias-bg-layer-2']) {
+      const ratio = contrast(tokens[fg], tokens[bg]);
+      assert.ok(ratio >= 4.5, `${fg} on ${bg}: ${ratio.toFixed(2)}:1`);
+    }
+  }
+  assert.ok(contrast(tokens['--dsw-alias-label-on-color'], tokens['--dsw-alias-button-info-fill']) >= 4.5);
+  assert.ok(contrast(tokens['--dsw-alias-label-primary-foreground'], tokens['--dsw-alias-button-primary-fill']) >= 4.5);
+  assert.ok(contrast(tokens['--dsw-alias-label-document-preview'], tokens['--dsw-alias-bg-document-preview']) >= 4.5);
+  for (const fg of ['--dsw-alias-state-success-primary', '--dsw-alias-state-warn-primary', '--dsw-alias-state-error-primary']) {
+    assert.ok(contrast(tokens[fg], tokens['--dsw-alias-bg-base']) >= 4.5);
+  }
+});
+
+test('syntax tokens and diff markers remain readable on their dark surfaces', () => {
+  const { state } = run();
+  const tokens = Object.fromEntries(Object.entries(state.tokenCalls[0].tokens).map(([name, pair]) => [name, pair.dark]));
+  const syntax = [
+    '--shiki-foreground', '--shiki-token-constant', '--shiki-token-string', '--shiki-token-comment',
+    '--shiki-token-keyword', '--shiki-token-parameter', '--shiki-token-function',
+    '--shiki-token-string-expression', '--shiki-token-punctuation', '--shiki-token-link',
+  ];
+  for (const fg of syntax) {
+    const ratio = contrast(tokens[fg], tokens['--shiki-background']);
+    assert.ok(ratio >= 4.5, `${fg}: ${ratio.toFixed(2)}:1 on code background`);
+  }
+  assert.ok(contrast(tokens['--dsw-alias-file-diff-added-marker'], tokens['--dsw-alias-file-diff-added-bg']) >= 4.5);
+  assert.ok(contrast(tokens['--dsw-alias-file-diff-deleted-marker'], tokens['--dsw-alias-file-diff-deleted-bg']) >= 4.5);
+});
