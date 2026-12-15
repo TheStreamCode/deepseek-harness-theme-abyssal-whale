@@ -42,8 +42,15 @@ The stock click-triggered home whale is replaced by the theme's static scene whi
 
 1. Open **Plugins** in the DSH sidebar.
 2. Choose **Add plugin**.
-3. Paste the repository address `https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale` and start the installation.
+3. Paste the commit-pinned Git package spec for this release and start the installation:
+
+   ```text
+   github:TheStreamCode/deepseek-harness-theme-abyssal-whale#8e3e1d1f0c7e110416eec9399ddbcffb5964aa91
+   ```
+
 4. Keep the installed bundle switched on.
+
+Pinning the full 40-character commit makes the installation reproducible and lets DSH Plugin Manager treat it as an updatable Git bundle. Use the commit shown in the latest release notes when a newer version is available.
 
 ### From a release
 
