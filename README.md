@@ -52,7 +52,7 @@ The stock click-triggered home whale is replaced by the theme's static scene whi
 3. Paste the commit-pinned Git package spec for this release and start the installation:
 
    ```text
-   github:TheStreamCode/deepseek-harness-theme-abyssal-whale#fd48563a7b332f1b35ae12bf9638c16715317cc5
+   github:TheStreamCode/deepseek-harness-theme-abyssal-whale#45ad895d5d2f97507092e3594ca73a893ab124fe
    ```
 
 4. Keep the installed bundle switched on.
