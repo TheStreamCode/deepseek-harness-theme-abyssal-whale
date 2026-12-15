@@ -29,7 +29,7 @@ for (const [subpath, target] of Object.entries(pkg.exports)) {
   }
 }
 
-const requiredFiles = ['index.js', 'client.js', 'cordis.patch.yml', 'icon.png', 'art/hero.webp', 'art/seabed.webp', 'docs/preview.webp', 'docs/seabed-preview.webp', 'README.md', 'LICENSE', 'locale/en.json'];
+const requiredFiles = ['index.js', 'client.js', 'cordis.patch.yml', 'icon.png', 'art/hero.webp', 'art/seabed.webp', 'docs/preview.webp', 'docs/seabed-preview.webp', 'docs/visual-qa.md', 'README.md', 'LICENSE', 'locale/en.json'];
 for (const file of requiredFiles) assert.ok(existsSync(path.join(ROOT, file)), `required file ${file}`);
 for (const entry of pkg.files) {
   if (entry.includes('*')) {
@@ -84,6 +84,7 @@ assert.equal(seabedPreview.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(seabedPreview.subarray(8, 12).toString('ascii'), 'WEBP');
 assert.ok(seabedPreview.length > 8 * 1024 && seabedPreview.length < 512 * 1024, 'seabed preview is a compact asset');
 assert.match(read('README.md'), /^!\[The transparent seabed layer shown on pure black\]\(docs\/seabed-preview\.webp\)$/m);
+assert.match(read('README.md'), /\[docs\/visual-qa\.md\]\(docs\/visual-qa\.md\)/);
 
 const embeddedHero = client.match(/const HERO_IMAGE = "(data:image\/webp;base64,[A-Za-z0-9+/=]+)"/);
 const embeddedIcon = client.match(/const ICON_IMAGE = "(data:image\/png;base64,[A-Za-z0-9+/=]+)"/);

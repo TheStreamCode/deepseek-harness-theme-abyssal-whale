@@ -4,7 +4,7 @@
 [![Latest release](https://img.shields.io/github/v/release/TheStreamCode/deepseek-harness-theme-abyssal-whale?display_name=tag)](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4d6bfe.svg)](LICENSE)
 
-**Abyssal Whale is an unofficial DeepSeek Harness plugin and theme: a static, OLED-first pixel-art dark theme for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH).** It ships as an installable DeepSeek Harness theme plugin bundle with true-black surfaces, deep cobalt light, original pixel-art whale artwork on the blank home screen, and a transparent seabed beneath active chats.
+**Abyssal Whale is an unofficial DeepSeek Harness plugin and theme: a static, OLED-first pixel-art dark theme for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH).** It ships as an installable DeepSeek Harness theme plugin bundle with true-black surfaces, deep cobalt light, original pixel-art whale artwork on the blank home screen, a transparent seabed beneath active chats, and matching Free Search settings surfaces.
 
 ![Abyssal Whale applied to the DeepSeek Harness home screen](docs/preview.webp)
 
@@ -14,10 +14,11 @@ Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no n
 
 | | |
 | --- | --- |
-| Package | `dsh-abyssal-whale` 1.1.0 |
+| Package | `dsh-abyssal-whale` 1.2.0 |
 | Type | DeepSeek Harness theme plugin bundle (Client UI + no-op Host seat) |
 | Style | Dark only, static, OLED-first, original pixel art |
 | Verified with | DSH `0.3.0-rc.2` Desktop on Windows 11 |
+| Optional UI bridge | Free Search plugin `1.2.2` settings page |
 | Runtime dependencies | None |
 | Network calls | None |
 
@@ -27,16 +28,19 @@ Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no n
 - A complete dark semantic palette for DSH: text, borders, buttons, inputs, sidebar, onboarding, settings cards, menus, bubbles, code, diffs, JSON tree, charts, tooltips, scrollbars, focus ring, Shiki syntax colors and the sidebar glass tokens used on macOS.
 - An original pixel-art whale, star field and pixel moon on the blank home, with a matching compact whale mark before the headline and a matching plugin icon.
 - A second original pixel-art layer in active Chat views: a transparent seabed with kelp, coral, jellyfish, a manta ray, starfish and rippled sand. It is dimmed, static and anchored behind the transcript and composer.
+- Container-aware placement for the seabed: a full Chat pane keeps the corner panorama, while a narrower or split pane moves a lower-opacity version above the composer. Reduced-transparency preferences hide it, and increased-contrast preferences soften it.
+- A scoped palette bridge for the optional **Free Search** settings page (`dsh-free-search` 1.2.2): its cards, inputs, pills, buttons, badges, dropdowns, tooltips, activity rows and compact navigation use the same navy and cobalt palette instead of the plugin's hard-coded neutral grays. Its layout, controls and own motion are unchanged.
 - Native DSH typography, spacing and controls are left untouched. The theme only changes color and adds its own home illustration.
 
 ![The transparent seabed layer shown on pure black](docs/seabed-preview.webp)
 
-The stock click-triggered home whale is replaced by the theme's static scene while Abyssal Whale is active, so there is no second animation or overlapping artwork. The whale scene is shown on the blank standalone home. Active Chat views get the separate seabed layer, with decorative clusters kept to the outer margins and transparency across the center so text stays legible. It is most visible when Chat has the full pane; in narrow split panes the composer covers most of it. Other views and embedded conversations stay on pure black.
+The stock click-triggered home whale is replaced by the theme's static scene while Abyssal Whale is active, so there is no second animation or overlapping artwork. The whale scene is shown on the blank standalone home. Active Chat views get the separate seabed layer, with decorative clusters kept to the outer margins and transparency across the center so text stays legible. On full panes it sits along the bottom edge; on narrower and split panes the full panorama appears as a dim band above the composer. Other views and embedded conversations stay on pure black.
 
 ## Requirements and compatibility
 
 - DeepSeek Harness `0.3.0-rc.2`, the running version this release was built and verified against.
 - The package declares `engines.dsh: "^0.3.0-rc.2"`.
+- Optional compatibility bridge: Free Search plugin `1.2.2` in the same profile. It targets that version's namespaced classes and changes only colors. If Free Search changes its markup, the bridge may need an update; without Free Search the rest of the theme works unchanged.
 - Verified on DSH Desktop on Windows 11. Other hosts and platforms have not been verified.
 
 ## Install
@@ -57,7 +61,7 @@ Pinning the full 40-character commit makes the installation reproducible and let
 
 ### From a release
 
-Download `dsh-abyssal-whale-1.0.0.tgz` from [Releases](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases), extract it, and point **Add plugin** at the extracted `package` folder. A local clone of this repository can be selected the same way.
+Download `dsh-abyssal-whale-1.2.0.tgz` from [Releases](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases), extract it, and point **Add plugin** at the extracted `package` folder. A local clone of this repository can be selected the same way.
 
 The bundle has no runtime dependencies and no build step. It is installed and enabled by DSH but remains a normal third-party theme plugin: it makes no calls to any external service.
 
@@ -85,6 +89,7 @@ Large surfaces are true black or very low luminance. Bright pixels are reserved 
 
 - The whale, moon, stars and emblem are original artwork supplied for this theme: a 1672 × 941 pixel-art scene and its 512 × 512 transparent emblem. The 1800 × 720 seabed is a second original pixel-art layer built for the chat backdrop. No DeepSeek logo file, opencode asset or third-party image is bundled.
 - The home scene and seabed are embedded as compact WebP data URLs and kept in [`art/hero.webp`](art/hero.webp) and [`art/seabed.webp`](art/seabed.webp). The hero mark and plugin icon use the same transparent PNG data embedded in the bundle and exported as `icon.png`. There are no external image requests, fonts, scripts or filters.
+- The Free Search palette bridge is part of the same self-contained stylesheet. It restates only color-bearing declarations under `body .dshfs-*` and `body .dsfs-act-*` selectors with stronger scoping than the plugin's own rules. It does not patch or copy the installed plugin, add dependencies, or introduce motion.
 - The project was inspired by the pixel-art deep-sea direction shown in community themes and by [Harness Whale Wallpaper](https://github.com/HeShen-1/deepseek-whale-wallpaper), a separate live dot-matrix wallpaper plugin. That project is not a dependency and no code or assets from it are used here.
 - The plugin icon is the whale emblem cropped, centered in a transparent square and sized to stay readable in Plugin Manager.
 
@@ -97,9 +102,9 @@ node scripts/check.mjs
 node --test
 ```
 
-`npm run validate` runs both. The tests load the real `client.js` through a small harness of the DSH module-loader contract and cover registration, theme enforcement, the static artwork, cleanup, token coverage, contrast and manifest constraints. CI runs the same checks on every push and pull request.
+`npm run validate` runs both. The tests load the real `client.js` through a small harness of the DSH module-loader contract and cover registration, theme enforcement, the static artwork, seabed container rules, the Free Search palette bridge, cleanup, token coverage, contrast and manifest constraints. CI runs the same checks on every push and pull request.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution scope and checks, and [CHANGELOG.md](CHANGELOG.md) for release history.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution scope and checks, [docs/visual-qa.md](docs/visual-qa.md) for the visual review checklist, and [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## Uninstall
 

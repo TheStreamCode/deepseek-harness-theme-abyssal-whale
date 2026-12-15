@@ -11,7 +11,7 @@ Abyssal Whale is intentionally a static, dark-only DSH theme. Changes should pre
 - no modifications to DSH core files or private DOM selectors;
 - no copied official DeepSeek artwork or third-party theme assets.
 
-Palette, accessibility, DSH token compatibility, documentation and test improvements are in scope.
+Palette, accessibility, DSH token compatibility, documentation and test improvements are in scope. A compatibility bridge for an optional plugin is acceptable when it targets that plugin's namespaced classes, restates colors only, stays scoped behind the theme stylesheet, and is listed in the README and visual QA notes.
 
 ## Development
 
@@ -22,7 +22,7 @@ node scripts/check.mjs
 node --test
 ```
 
-`npm run validate` runs both checks. Please also check any visual change in the real DSH Desktop or Web client with the theme enabled. Include the DSH version, operating system and window size in the pull request description.
+`npm run validate` runs both checks. Please also check any visual change in the real DSH Desktop or Web client with the theme enabled, following [`docs/visual-qa.md`](docs/visual-qa.md). Include the DSH version, operating system and window size in the pull request description.
 
 When a DSH update adds semantic theme tokens, update [`tests/upstream-theme-tokens.json`](tests/upstream-theme-tokens.json) from the target version's installed theme stylesheets, add the matching palette entries in `client.js`, and update the compatibility section of the README.
 

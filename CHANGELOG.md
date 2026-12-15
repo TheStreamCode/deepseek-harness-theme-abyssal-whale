@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
+### Added
+
+- Palette bridge for the optional Free Search settings UI (`dsh-free-search` 1.2.2): navy surfaces, cobalt controls, focus rings, badges, activity rows and compact navigation now match the theme instead of using hard-coded neutral grays.
+- Container queries for the seabed: full Chat panes keep the corner panorama, while narrower and split panes move a dimmer seabed above the composer.
+- Accessibility fallbacks that hide the decorative seabed when reduced transparency is requested and soften it for increased contrast.
+- Visual QA checklist in `docs/visual-qa.md`.
+
+### Changed
+
+- Moved the manta ray further into the outer margin to clear the transcript column.
+- Regenerated the embedded seabed artwork and README preview.
+
 ## [1.1.0] - 2026-12-15
 
 ### Added
@@ -25,6 +39,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Original static whale scene on the blank home, matching hero mark and transparent plugin icon, embedded in the bundle with no runtime requests.
 - Node test suite, manifest and asset checks, GitHub Actions CI, screenshots and installation documentation.
 
-[Unreleased]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.2.0
 [1.1.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.1.0
 [1.0.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.0.0

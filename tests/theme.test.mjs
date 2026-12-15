@@ -249,12 +249,30 @@ test('the stylesheet is present locally and contains no motion or network primit
   const tabletAt = style.textContent.indexOf('@media (max-width: 960px)');
   const mobileAt = style.textContent.indexOf('@media (max-width: 640px)');
   assert.ok(heightAt !== -1 && heightAt < tabletAt && tabletAt < mobileAt, 'width breakpoints override the short-window rule');
-  const chatTabletAt = style.textContent.indexOf('@media (max-width: 1180px)');
-  const chatMobileAt = style.textContent.lastIndexOf('@media (max-width: 640px)');
-  assert.ok(chatTabletAt !== -1 && chatTabletAt > mobileAt && chatMobileAt > chatTabletAt, 'seabed crops downward on narrower windows');
+  assert.match(style.textContent, /container-type:\s*inline-size/);
+  const compactAt = style.textContent.indexOf('@container (max-width: 920px)');
+  const narrowAt = style.textContent.indexOf('@container (max-width: 520px)');
+  assert.ok(compactAt > mobileAt && narrowAt > compactAt, 'container breakpoints layer the compact seabed after the base art');
+  assert.match(style.textContent, /@media \(prefers-reduced-transparency: reduce\)/);
+  assert.match(style.textContent, /@media \(prefers-contrast: more\)/);
   assert.doesNotMatch(CLIENT, /setInterval|setTimeout|requestAnimationFrame|WebSocket|XMLHttpRequest|fetch\(/);
   assert.doesNotMatch(CLIENT, /from ['"]@deepseek-ai\//);
   assert.doesNotMatch(CLIENT, /<script|<image/);
+});
+
+test('the optional Free Search settings page receives a scoped, theme-coloured bridge', () => {
+  const { state } = run();
+  const css = state.styleElements[0].textContent;
+  assert.match(css, /body \.dshfs-card\{[^}]*background:rgba\(8, 20, 34, 0\.82\)[^}]*color:#eaf3ff/);
+  assert.match(css, /body \.dshfs-pillOn\{[^}]*background:rgba\(77, 107, 254, 0\.12\)/);
+  assert.match(css, /body \.dshfs-save\{[^}]*background:#3f63e8[^}]*color:#ffffff/);
+  assert.match(css, /body \.dshfs-input:focus-visible\{[^}]*border-color:#6fa3ff/);
+  assert.match(css, /body \.dshfs-ddPanel\{[^}]*background:#081827/);
+  assert.match(css, /body \.dshfs-mobileNav\{[^}]*background:rgba\(6, 17, 29, 0\.94\)/);
+  assert.match(css, /body \.dsfs-act-card\{/);
+  assert.match(css, /body \.dsfs-act-bar i\{background:#4d6bfe\}/);
+  assert.doesNotMatch(css, /#0a84ff|#0071e3|#34c759|rgba\(30, 30, 32|prefers-color-scheme/i, 'stock Free Search palette is fully bridged');
+  assert.doesNotMatch(css, /body \.dshfs[^}]*!(?:important)/, 'the bridge does not rely on important declarations');
 });
 
 test('disposal removes the styles, palette layer and slot contributions', () => {
