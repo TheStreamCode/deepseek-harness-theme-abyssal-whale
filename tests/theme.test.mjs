@@ -184,7 +184,7 @@ test('the theme forces dark and reasserts it after a later preference change', (
   assert.equal(state.preference, 'dark');
 });
 
-test('the static scene replaces the stock decorative whale layer and keeps children', () => {
+test('the frame replaces the stock whale on home and adds the transparent seabed in chats', () => {
   const { state } = run();
   const frame = registration(state, 'conversation.hero.frame');
   assert.equal(frame.options.id, 'pixel-whale');
@@ -203,9 +203,19 @@ test('the static scene replaces the stock decorative whale layer and keeps child
   assert.ok(nodes.some(node => node.props.className === 'dsh-aw-scene'));
   assert.equal(nodes.some(node => ['svg', 'canvas', 'script', 'iframe'].includes(node.type)), false);
 
-  const idle = frame.component({ hero: false, children: child });
-  assert.equal(allElements(idle).some(node => node.type === 'img'), false);
-  assert.ok(idle.children.includes(child));
+  const chat = frame.component({ hero: false, children: child });
+  const chatNodes = allElements(chat);
+  const seabed = chatNodes.find(node => node.type === 'img' && node.props.className === 'dsh-aw-seabed');
+  assert.ok(seabed, 'chat rendering contains the transparent seabed image');
+  assert.match(seabed.props.src, /^data:image\/webp;base64,/);
+  assert.equal(seabed.props.alt, '');
+  assert.equal(seabed.props.width, 1800);
+  assert.equal(seabed.props.height, 720);
+  assert.equal(seabed.props.draggable, false);
+  assert.ok(chat.children.includes(child), 'children are rendered in chats too');
+  assert.ok(chatNodes.some(node => node.props.className === 'dsh-aw-chat-scene'));
+  assert.equal(chatNodes.some(node => node.type === 'img' && node.props.className === 'dsh-aw-art'), false, 'hero whale is not repeated in chats');
+  assert.equal(chatNodes.some(node => ['svg', 'canvas', 'script', 'iframe'].includes(node.type)), false);
 });
 
 test('the hero emblem occupies the brand slot and follows the requested size', () => {
@@ -230,12 +240,18 @@ test('the stylesheet is present locally and contains no motion or network primit
   assert.equal(style.id, 'dsh-abyssal-whale-style');
   assert.match(style.textContent, /\.dsh-aw-scene\b/);
   assert.match(style.textContent, /\.dsh-aw-art\b/);
+  assert.match(style.textContent, /\.dsh-aw-chat-scene\b/);
+  assert.match(style.textContent, /\.dsh-aw-seabed\b/);
+  assert.match(style.textContent, /\[data-chat-flow\]/);
   assert.doesNotMatch(style.textContent, /@keyframes|\banimation\b|\btransition\b/);
   assert.doesNotMatch(style.textContent, /url\(|@import/);
   const heightAt = style.textContent.indexOf('@media (max-height: 760px)');
   const tabletAt = style.textContent.indexOf('@media (max-width: 960px)');
   const mobileAt = style.textContent.indexOf('@media (max-width: 640px)');
   assert.ok(heightAt !== -1 && heightAt < tabletAt && tabletAt < mobileAt, 'width breakpoints override the short-window rule');
+  const chatTabletAt = style.textContent.indexOf('@media (max-width: 1180px)');
+  const chatMobileAt = style.textContent.lastIndexOf('@media (max-width: 640px)');
+  assert.ok(chatTabletAt !== -1 && chatTabletAt > mobileAt && chatMobileAt > chatTabletAt, 'seabed crops downward on narrower windows');
   assert.doesNotMatch(CLIENT, /setInterval|setTimeout|requestAnimationFrame|WebSocket|XMLHttpRequest|fetch\(/);
   assert.doesNotMatch(CLIENT, /from ['"]@deepseek-ai\//);
   assert.doesNotMatch(CLIENT, /<script|<image/);

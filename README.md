@@ -4,7 +4,7 @@
 [![Latest release](https://img.shields.io/github/v/release/TheStreamCode/deepseek-harness-theme-abyssal-whale?display_name=tag)](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4d6bfe.svg)](LICENSE)
 
-**Abyssal Whale is an unofficial DeepSeek Harness plugin and theme: a static, OLED-first pixel-art dark theme for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH).** It ships as an installable DeepSeek Harness theme plugin bundle with true-black surfaces, deep cobalt light, and original pixel-art whale artwork on the blank home screen.
+**Abyssal Whale is an unofficial DeepSeek Harness plugin and theme: a static, OLED-first pixel-art dark theme for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH).** It ships as an installable DeepSeek Harness theme plugin bundle with true-black surfaces, deep cobalt light, original pixel-art whale artwork on the blank home screen, and a transparent seabed beneath active chats.
 
 ![Abyssal Whale applied to the DeepSeek Harness home screen](docs/preview.webp)
 
@@ -14,7 +14,7 @@ Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no n
 
 | | |
 | --- | --- |
-| Package | `dsh-abyssal-whale` 1.0.0 |
+| Package | `dsh-abyssal-whale` 1.1.0 |
 | Type | DeepSeek Harness theme plugin bundle (Client UI + no-op Host seat) |
 | Style | Dark only, static, OLED-first, original pixel art |
 | Verified with | DSH `0.3.0-rc.2` Desktop on Windows 11 |
@@ -26,9 +26,12 @@ Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no n
 - A true-black `#000000` base, pure-black sidebar and OLED-friendly blue-black raised surfaces.
 - A complete dark semantic palette for DSH: text, borders, buttons, inputs, sidebar, onboarding, settings cards, menus, bubbles, code, diffs, JSON tree, charts, tooltips, scrollbars, focus ring, Shiki syntax colors and the sidebar glass tokens used on macOS.
 - An original pixel-art whale, star field and pixel moon on the blank home, with a matching compact whale mark before the headline and a matching plugin icon.
+- A second original pixel-art layer in active Chat views: a transparent seabed with kelp, coral, jellyfish, a manta ray, starfish and rippled sand. It is dimmed, static and anchored behind the transcript and composer.
 - Native DSH typography, spacing and controls are left untouched. The theme only changes color and adds its own home illustration.
 
-The stock click-triggered home whale is replaced by the theme's static scene while Abyssal Whale is active, so there is no second animation or overlapping artwork. The scene is shown on the blank standalone home only. Active conversations and reading views stay on pure black.
+![The transparent seabed layer shown on pure black](docs/seabed-preview.webp)
+
+The stock click-triggered home whale is replaced by the theme's static scene while Abyssal Whale is active, so there is no second animation or overlapping artwork. The whale scene is shown on the blank standalone home. Active Chat views get the separate seabed layer, with decorative clusters kept to the outer margins and transparency across the center so text stays legible. It is most visible when Chat has the full pane; in narrow split panes the composer covers most of it. Other views and embedded conversations stay on pure black.
 
 ## Requirements and compatibility
 
@@ -80,8 +83,8 @@ Large surfaces are true black or very low luminance. Bright pixels are reserved 
 
 ## Design notes
 
-- The whale, moon, stars and emblem are original artwork supplied for this theme: a 1672 × 941 pixel-art scene and its 512 × 512 transparent emblem. No DeepSeek logo file, opencode asset or third-party image is bundled.
-- The scene is embedded as a compact WebP data URL and is also kept in [`art/hero.webp`](art/hero.webp). The hero mark and plugin icon use the same transparent PNG data embedded in the bundle and exported as `icon.png`. There are no external image requests, fonts, scripts or filters.
+- The whale, moon, stars and emblem are original artwork supplied for this theme: a 1672 × 941 pixel-art scene and its 512 × 512 transparent emblem. The 1800 × 720 seabed is a second original pixel-art layer built for the chat backdrop. No DeepSeek logo file, opencode asset or third-party image is bundled.
+- The home scene and seabed are embedded as compact WebP data URLs and kept in [`art/hero.webp`](art/hero.webp) and [`art/seabed.webp`](art/seabed.webp). The hero mark and plugin icon use the same transparent PNG data embedded in the bundle and exported as `icon.png`. There are no external image requests, fonts, scripts or filters.
 - The project was inspired by the pixel-art deep-sea direction shown in community themes and by [Harness Whale Wallpaper](https://github.com/HeShen-1/deepseek-whale-wallpaper), a separate live dot-matrix wallpaper plugin. That project is not a dependency and no code or assets from it are used here.
 - The plugin icon is the whale emblem cropped, centered in a transparent square and sized to stay readable in Plugin Manager.
 

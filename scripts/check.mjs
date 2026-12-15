@@ -29,7 +29,7 @@ for (const [subpath, target] of Object.entries(pkg.exports)) {
   }
 }
 
-const requiredFiles = ['index.js', 'client.js', 'cordis.patch.yml', 'icon.png', 'art/hero.webp', 'docs/preview.webp', 'README.md', 'LICENSE', 'locale/en.json'];
+const requiredFiles = ['index.js', 'client.js', 'cordis.patch.yml', 'icon.png', 'art/hero.webp', 'art/seabed.webp', 'docs/preview.webp', 'docs/seabed-preview.webp', 'README.md', 'LICENSE', 'locale/en.json'];
 for (const file of requiredFiles) assert.ok(existsSync(path.join(ROOT, file)), `required file ${file}`);
 for (const entry of pkg.files) {
   if (entry.includes('*')) {
@@ -53,6 +53,7 @@ assert.ok(!/from ['"]@deepseek-ai\//.test(client), 'no direct Harness package im
 assert.ok(!/\bimport\s|\bexport\s+(function|const|default)/.test(client), 'client artifact has no ESM syntax');
 assert.ok(!/https?:\/\//.test(client), 'client makes no external references');
 assert.ok(!/setInterval|setTimeout|requestAnimationFrame|fetch\(|WebSocket|XMLHttpRequest|localStorage/.test(client));
+assert.ok(!/sessionStorage|location\.reload/.test(client), 'no reload or debug hooks');
 
 const icon = readFileSync(path.join(ROOT, 'icon.png'));
 const iconBytes = icon.length;
@@ -67,17 +68,30 @@ assert.equal(hero.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(hero.subarray(8, 12).toString('ascii'), 'WEBP');
 assert.ok(hero.length < 300 * 1024, 'hero artwork is a compact web asset');
 
+const seabed = readFileSync(path.join(ROOT, 'art/seabed.webp'));
+assert.equal(seabed.subarray(0, 4).toString('ascii'), 'RIFF');
+assert.equal(seabed.subarray(8, 12).toString('ascii'), 'WEBP');
+assert.ok(seabed.includes(Buffer.from('VP8L')), 'seabed artwork keeps its lossless alpha channel');
+assert.ok(seabed.length > 4 * 1024 && seabed.length < 150 * 1024, 'seabed artwork is a compact transparent web asset');
+
 const preview = readFileSync(path.join(ROOT, 'docs/preview.webp'));
 assert.equal(preview.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(preview.subarray(8, 12).toString('ascii'), 'WEBP');
 assert.ok(preview.length > 20 * 1024 && preview.length < 1024 * 1024, 'README preview is a compact real screenshot');
 assert.match(read('README.md'), /^!\[Abyssal Whale applied to the DeepSeek Harness home screen\]\(docs\/preview\.webp\)$/m);
+const seabedPreview = readFileSync(path.join(ROOT, 'docs/seabed-preview.webp'));
+assert.equal(seabedPreview.subarray(0, 4).toString('ascii'), 'RIFF');
+assert.equal(seabedPreview.subarray(8, 12).toString('ascii'), 'WEBP');
+assert.ok(seabedPreview.length > 8 * 1024 && seabedPreview.length < 512 * 1024, 'seabed preview is a compact asset');
+assert.match(read('README.md'), /^!\[The transparent seabed layer shown on pure black\]\(docs\/seabed-preview\.webp\)$/m);
 
 const embeddedHero = client.match(/const HERO_IMAGE = "(data:image\/webp;base64,[A-Za-z0-9+/=]+)"/);
 const embeddedIcon = client.match(/const ICON_IMAGE = "(data:image\/png;base64,[A-Za-z0-9+/=]+)"/);
-assert.ok(embeddedHero && embeddedIcon, 'artwork is embedded as data URLs');
+const embeddedSeabed = client.match(/const SEABED_IMAGE = "(data:image\/webp;base64,[A-Za-z0-9+/=]+)"/);
+assert.ok(embeddedHero && embeddedIcon && embeddedSeabed, 'artwork is embedded as data URLs');
 assert.deepEqual(Buffer.from(embeddedHero[1].split(',')[1], 'base64'), hero, 'embedded hero matches art/hero.webp');
 assert.deepEqual(Buffer.from(embeddedIcon[1].split(',')[1], 'base64'), icon, 'embedded icon matches icon.png');
+assert.deepEqual(Buffer.from(embeddedSeabed[1].split(',')[1], 'base64'), seabed, 'embedded seabed matches art/seabed.webp');
 
 const meta = JSON.parse(read('locale/en.json')).meta;
 assert.ok(meta.title.length > 0 && meta.description.length > 40, 'plugin display metadata is present');
