@@ -14,7 +14,7 @@ Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no n
 
 | | |
 | --- | --- |
-| Package | `dsh-abyssal-whale` 1.3.0 |
+| Package | `dsh-abyssal-whale` 1.3.1 |
 | Type | DeepSeek Harness theme plugin bundle (Client UI + no-op Host seat) |
 | Style | Dark only, static, OLED-first, original pixel art |
 | Verified with | DSH `0.3.0-rc.2` Desktop on Windows 11 |
@@ -87,7 +87,7 @@ Large surfaces are true black or very low luminance. Bright pixels are reserved 
 
 ## Design notes
 
-- The whale, moon, stars and emblem are original artwork supplied for this theme: a 1672 × 941 pixel-art scene and its 512 × 512 transparent emblem. No DeepSeek logo file, opencode asset or third-party image is bundled.
+- The whale, moon, stars, emblem and chat seabed are artwork generated for this theme by its maintainer using AI image tools, then cropped, resized, alpha-processed and embedded. See [`docs/artwork.md`](docs/artwork.md) for provenance and licensing. No DeepSeek logo file, opencode asset or third-party image is bundled.
 - The 1983 × 793 seabed is a second original pixel-art layer with its own transparent alpha channel. It is embedded as a WebP data URL and kept in [`art/seabed.webp`](art/seabed.webp). The hero scene lives in [`art/hero.webp`](art/hero.webp). The hero mark and plugin icon use the same transparent PNG data embedded in the bundle and exported as `icon.png`. There are no external image requests, fonts, scripts or filters.
 - The Free Search palette bridge is part of the same self-contained stylesheet. It restates only color-bearing declarations under `body .dshfs-*` and `body .dsfs-act-*` selectors with stronger scoping than the plugin's own rules. It does not patch or copy the installed plugin, add dependencies, or introduce motion.
 - The project was inspired by the pixel-art deep-sea direction shown in community themes and by [Harness Whale Wallpaper](https://github.com/HeShen-1/deepseek-whale-wallpaper), a separate live dot-matrix wallpaper plugin. That project is not a dependency and no code or assets from it are used here.
@@ -112,7 +112,7 @@ Open **Plugins**, find **Abyssal Whale** and uninstall it. Removing the bundle r
 
 ## License
 
-[MIT](LICENSE) © 2026 Michael Gasperini.
+[MIT](LICENSE) © 2026 Michael Gasperini. Code, documentation and original artwork are released under MIT; see [`docs/artwork.md`](docs/artwork.md) for artwork provenance and the AI-generation note.
 
 Security reports are handled privately as described in [SECURITY.md](SECURITY.md).
 

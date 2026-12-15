@@ -36,4 +36,4 @@ When a DSH update adds semantic theme tokens, update [`tests/upstream-theme-toke
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
+By contributing code, documentation or artwork, you agree that your contributions are licensed under the [MIT License](LICENSE). See [`docs/artwork.md`](docs/artwork.md) for artwork provenance and scope.

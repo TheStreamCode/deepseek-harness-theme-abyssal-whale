@@ -5,7 +5,7 @@ Automated checks prove the manifest contract, token coverage, contrast ratios, s
 ## Last review
 
 - **Date:** 2026-12-15
-- **Theme:** Abyssal Whale 1.3.0
+- **Theme:** Abyssal Whale 1.3.1
 - **Host:** DeepSeek Harness `0.3.0-rc.2` Desktop, Windows 11, 150% display scaling
 - **Optional UI observed in profile:** Free Search plugin `1.2.2`
 
