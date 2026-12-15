@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-15
+
+### Changed
+
+- Replaced the procedural chat seabed with supplied pixel-art artwork: richer coral fans, kelp, a manta ray, jellyfish, sea grass, starfish, shells and rippled seabed, still transparent across the center.
+- Kept the 1983 × 793 canvas and its alpha channel, optimized to a 191.7 KB WebP data URL embedded in the client bundle.
+- Updated the README seabed preview and validation so the VP8X/ALPH container and canvas size are checked explicitly.
+
 ## [1.2.0] - 2026-12-15
 
 ### Added
@@ -39,7 +47,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Original static whale scene on the blank home, matching hero mark and transparent plugin icon, embedded in the bundle with no runtime requests.
 - Node test suite, manifest and asset checks, GitHub Actions CI, screenshots and installation documentation.
 
-[Unreleased]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.3.0
 [1.2.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.2.0
 [1.1.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.1.0
 [1.0.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.0.0

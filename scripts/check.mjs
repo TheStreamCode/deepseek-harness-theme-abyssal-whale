@@ -71,8 +71,12 @@ assert.ok(hero.length < 300 * 1024, 'hero artwork is a compact web asset');
 const seabed = readFileSync(path.join(ROOT, 'art/seabed.webp'));
 assert.equal(seabed.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(seabed.subarray(8, 12).toString('ascii'), 'WEBP');
-assert.ok(seabed.includes(Buffer.from('VP8L')), 'seabed artwork keeps its lossless alpha channel');
-assert.ok(seabed.length > 4 * 1024 && seabed.length < 150 * 1024, 'seabed artwork is a compact transparent web asset');
+assert.equal(seabed.subarray(12, 16).toString('ascii'), 'VP8X', 'seabed uses the extended WebP container');
+assert.ok((seabed[20] & 0x10) === 0x10, 'seabed VP8X flags include alpha');
+assert.ok(seabed.includes(Buffer.from('ALPH')), 'seabed artwork carries a dedicated alpha payload');
+assert.equal(seabed.readUIntLE(24, 3) + 1, 1983, 'seabed canvas width');
+assert.equal(seabed.readUIntLE(27, 3) + 1, 793, 'seabed canvas height');
+assert.ok(seabed.length > 64 * 1024 && seabed.length < 300 * 1024, 'seabed artwork is a compact transparent web asset');
 
 const preview = readFileSync(path.join(ROOT, 'docs/preview.webp'));
 assert.equal(preview.subarray(0, 4).toString('ascii'), 'RIFF');

@@ -14,7 +14,7 @@ Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no n
 
 | | |
 | --- | --- |
-| Package | `dsh-abyssal-whale` 1.2.0 |
+| Package | `dsh-abyssal-whale` 1.3.0 |
 | Type | DeepSeek Harness theme plugin bundle (Client UI + no-op Host seat) |
 | Style | Dark only, static, OLED-first, original pixel art |
 | Verified with | DSH `0.3.0-rc.2` Desktop on Windows 11 |
@@ -87,8 +87,8 @@ Large surfaces are true black or very low luminance. Bright pixels are reserved 
 
 ## Design notes
 
-- The whale, moon, stars and emblem are original artwork supplied for this theme: a 1672 × 941 pixel-art scene and its 512 × 512 transparent emblem. The 1800 × 720 seabed is a second original pixel-art layer built for the chat backdrop. No DeepSeek logo file, opencode asset or third-party image is bundled.
-- The home scene and seabed are embedded as compact WebP data URLs and kept in [`art/hero.webp`](art/hero.webp) and [`art/seabed.webp`](art/seabed.webp). The hero mark and plugin icon use the same transparent PNG data embedded in the bundle and exported as `icon.png`. There are no external image requests, fonts, scripts or filters.
+- The whale, moon, stars and emblem are original artwork supplied for this theme: a 1672 × 941 pixel-art scene and its 512 × 512 transparent emblem. No DeepSeek logo file, opencode asset or third-party image is bundled.
+- The 1983 × 793 seabed is a second original pixel-art layer with its own transparent alpha channel. It is embedded as a WebP data URL and kept in [`art/seabed.webp`](art/seabed.webp). The hero scene lives in [`art/hero.webp`](art/hero.webp). The hero mark and plugin icon use the same transparent PNG data embedded in the bundle and exported as `icon.png`. There are no external image requests, fonts, scripts or filters.
 - The Free Search palette bridge is part of the same self-contained stylesheet. It restates only color-bearing declarations under `body .dshfs-*` and `body .dsfs-act-*` selectors with stronger scoping than the plugin's own rules. It does not patch or copy the installed plugin, add dependencies, or introduce motion.
 - The project was inspired by the pixel-art deep-sea direction shown in community themes and by [Harness Whale Wallpaper](https://github.com/HeShen-1/deepseek-whale-wallpaper), a separate live dot-matrix wallpaper plugin. That project is not a dependency and no code or assets from it are used here.
 - The plugin icon is the whale emblem cropped, centered in a transparent square and sized to stay readable in Plugin Manager.

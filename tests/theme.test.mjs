@@ -209,8 +209,8 @@ test('the frame replaces the stock whale on home and adds the transparent seabed
   assert.ok(seabed, 'chat rendering contains the transparent seabed image');
   assert.match(seabed.props.src, /^data:image\/webp;base64,/);
   assert.equal(seabed.props.alt, '');
-  assert.equal(seabed.props.width, 1800);
-  assert.equal(seabed.props.height, 720);
+  assert.equal(seabed.props.width, 1983);
+  assert.equal(seabed.props.height, 793);
   assert.equal(seabed.props.draggable, false);
   assert.ok(chat.children.includes(child), 'children are rendered in chats too');
   assert.ok(chatNodes.some(node => node.props.className === 'dsh-aw-chat-scene'));
