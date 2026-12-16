@@ -26,6 +26,22 @@ Automated checks prove the manifest contract, token coverage, contrast ratios, s
 | Embedded conversations and non-Chat views | Hidden by CSS; not exhaustively reviewed | Nearest Chat flow is the target; embedded variants explicitly hide the backdrop. |
 | macOS, Linux, DSH Web | Not verified | macOS glass tokens are covered by tests but not visually reviewed. |
 
+## Ultrawide review (3440 × 1440)
+
+- **Date:** 2026-12-16
+- **Theme:** Abyssal Whale 1.3.1 plus the ultrawide-support change
+- **Host:** DeepSeek Harness `0.3.0-rc.2` Desktop, Windows 11, 125% display scaling
+- **Display and window:** 3440 × 1440 ultrawide display; maximized window 3440 × 1380 (Windows work area); CSS viewport ≈ 2752 × 1104 with a Chat pane ≈ 2484 CSS px wide
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Active Chat, ultrawide full pane | Verified in the real client | The seabed runs from the sidebar edge to the window's right edge. Left kelp starts at the pane's left boundary, right kelp reaches the outer edge, and the transcript and composer remain clear. |
+| Blank new session, ultrawide | Verified in the real client and in an independent UX review | The wide hero fills the pane from the sidebar edge to the right edge and from top to bottom. Whale, moon, bubbles and stars keep their pixel-art proportions; the title and composer remain legible over the artwork. |
+| Standard, compact and split layouts | Not re-captured in this review | Their rules are unchanged and no new rule matches below the 1867 px thresholds or outside the 21:9–5:2 viewport range. The standard hero remains the fallback and its structure is covered by unit tests. |
+| Other ultrawide ratios, scaling factors or DPRs | Not verified | Only the reference screen above was captured. Viewports outside the aspect range keep the original centered layout; scaling factors that fall inside the ranges use the same CSS rules as the reference. |
+
+The ultrawide rows were added with the ultrawide-support pull request; the rows above document the 1.3.1 review.
+
 ## Review procedure
 
 1. Enable Abyssal Whale in **Plugins** and reload once if the updated client was already open before installation.
@@ -34,5 +50,6 @@ Automated checks prove the manifest contract, token coverage, contrast ratios, s
 4. Open **Free Search** with plugin version 1.2.2. Check the engine page, a collapsed section, an expanded tool row, a dropdown, a focused input and a save/discard boundary.
 5. Review code blocks, diffs, settings, onboarding and dialogs. Report any off-palette surface with a screenshot that has private titles and paths removed.
 6. To test accessibility fallbacks, use an operating-system or browser setting that reduces transparency or increases contrast, or emulate the media features in DevTools.
+7. On an ultrawide display (for example 3440 × 1440), confirm that the Chat seabed meets both pane edges and that a blank new session shows the wide hero edge to edge without hiding the whale, moon or title. Check a standard-width window as well, where the original centered hero must remain.
 
 The bridge targets Free Search 1.2.2's namespaced classes. If a later Free Search release changes its markup or adds new surfaces, repeat this checklist and update the bridge rather than editing the installed plugin.

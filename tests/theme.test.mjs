@@ -199,6 +199,13 @@ test('the frame replaces the stock whale on home and adds the transparent seabed
   assert.equal(art.props.width, 1672);
   assert.equal(art.props.height, 941);
   assert.equal(art.props.draggable, false);
+  const wideSource = nodes.find(node => node.type === 'source');
+  assert.ok(wideSource, 'hero offers the ultrawide artwork through a picture source');
+  assert.equal(wideSource.props.media, '(min-width: 1867px) and (min-aspect-ratio: 21/9) and (max-aspect-ratio: 5/2)');
+  assert.match(wideSource.props.srcSet, /^data:image\/webp;base64,/);
+  assert.equal(wideSource.props.width, 3104);
+  assert.equal(wideSource.props.height, 1380);
+  assert.ok(nodes.some(node => node.type === 'picture'), 'the hero uses a responsive picture wrapper');
   assert.ok(rendered.children.includes(child), 'children are rendered');
   assert.ok(nodes.some(node => node.props.className === 'dsh-aw-scene'));
   assert.equal(nodes.some(node => ['svg', 'canvas', 'script', 'iframe'].includes(node.type)), false);
@@ -215,6 +222,7 @@ test('the frame replaces the stock whale on home and adds the transparent seabed
   assert.ok(chat.children.includes(child), 'children are rendered in chats too');
   assert.ok(chatNodes.some(node => node.props.className === 'dsh-aw-chat-scene'));
   assert.equal(chatNodes.some(node => node.type === 'img' && node.props.className === 'dsh-aw-art'), false, 'hero whale is not repeated in chats');
+  assert.equal(chatNodes.some(node => node.type === 'source'), false, 'the ultrawide hero is not loaded in chats');
   assert.equal(chatNodes.some(node => ['svg', 'canvas', 'script', 'iframe'].includes(node.type)), false);
 });
 
@@ -249,10 +257,18 @@ test('the stylesheet is present locally and contains no motion or network primit
   const tabletAt = style.textContent.indexOf('@media (max-width: 960px)');
   const mobileAt = style.textContent.indexOf('@media (max-width: 640px)');
   assert.ok(heightAt !== -1 && heightAt < tabletAt && tabletAt < mobileAt, 'width breakpoints override the short-window rule');
+  const wideHeroAt = style.textContent.indexOf('@media (min-width: 1867px) and (min-aspect-ratio: 21/9) and (max-aspect-ratio: 5/2)');
+  assert.ok(wideHeroAt > mobileAt, 'the ultrawide hero rule layers after the standard responsive rules');
+  const wideHeroRule = style.textContent.slice(wideHeroAt, style.textContent.indexOf('}', style.textContent.indexOf('width: 100%;', wideHeroAt)) + 1);
+  assert.match(wideHeroRule, /\.dsh-aw-art \{\s*width: 100%;\s*height: 100%;\s*object-fit: cover;\s*object-position: center bottom;\s*\}/, 'ultrawide viewports let the wide hero cover the whole pane without distortion');
   assert.match(style.textContent, /container-type:\s*inline-size/);
   const compactAt = style.textContent.indexOf('@container (max-width: 920px)');
   const narrowAt = style.textContent.indexOf('@container (max-width: 520px)');
   assert.ok(compactAt > mobileAt && narrowAt > compactAt, 'container breakpoints layer the compact seabed after the base art');
+  const wideAt = style.textContent.indexOf('@container (min-width: 1867px)');
+  assert.ok(wideAt > narrowAt && wideAt < style.textContent.indexOf('@media (prefers-reduced-transparency: reduce)'), 'the ultrawide rule follows the compact layout and keeps the accessibility fallbacks last');
+  const wideRule = style.textContent.slice(wideAt, style.textContent.indexOf('}', wideAt) + 1);
+  assert.match(wideRule, /@container \(min-width: 1867px\) \{\s*\.dsh-aw-seabed \{\s*width: 100%;/, 'wide panes let the seabed span the pane so the side clusters sit on its edges');
   assert.match(style.textContent, /@media \(prefers-reduced-transparency: reduce\)/);
   assert.match(style.textContent, /@media \(prefers-contrast: more\)/);
   assert.doesNotMatch(CLIENT, /setInterval|setTimeout|requestAnimationFrame|WebSocket|XMLHttpRequest|fetch\(/);

@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Ultrawide layout support for 3440 × 1440-class displays. Chat panes at least 1867 CSS px wide now span the whole pane with the seabed, so the side kelp, coral and jellyfish meet the pane edges instead of leaving wide black gutters; narrower, split and compact layouts are unchanged.
+- Full-bleed new-session hero for ultrawide viewports from 21:9 through 5:2: `art/hero-wide.webp` (3104 × 1380) extends the star field sideways with the artwork's own star sprites, keeping the whale, moon and bubbles undistorted. It is served through a `<picture>` source only on those viewports; standard screens keep the original 1672 × 941 hero. Breakpoints, measurements and the bundle-size impact are documented in `docs/ultrawide.md`; asset/unit validation and the visual review in `docs/visual-qa.md` were updated accordingly.
+
 ## [1.3.1] - 2026-12-15
 
 ### Added
