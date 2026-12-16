@@ -34,6 +34,10 @@ When a DSH update adds semantic theme tokens, update [`tests/upstream-theme-toke
 - Screenshots must use neutral content and must not include private session titles, paths or other personal data.
 - Do not weaken tests or validation to make a change pass.
 
+## Releases
+
+Update the version and changelog, run `npm run validate`, push the release commit and tag, create the GitHub release with its tarball, and publish the same validated tree with `npm publish`. DSH users installed from npm get the new version through the built-in **Versions** section. Never commit registry tokens or put them in command lines recorded in logs.
+
 ## License
 
 By contributing code, documentation or artwork, you agree that your contributions are licensed under the [MIT License](LICENSE). See [`docs/artwork.md`](docs/artwork.md) for artwork provenance and scope.

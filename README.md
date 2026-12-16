@@ -14,7 +14,8 @@ Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no n
 
 | | |
 | --- | --- |
-| Package | `dsh-abyssal-whale` 1.4.0 |
+| Package | `dsh-abyssal-whale` 1.4.1 |
+| Distribution | npm (`dsh-abyssal-whale`), with GitHub and tarball fallbacks |
 | Type | DeepSeek Harness theme plugin bundle (Client UI + no-op Host seat) |
 | Style | Dark only, static, OLED-first, original pixel art |
 | Verified with | DSH `0.3.0-rc.2` Desktop on Windows 11 |
@@ -46,7 +47,21 @@ The stock click-triggered home whale is replaced by the theme's static scene whi
 
 ## Install
 
-### From GitHub
+### From npm (recommended)
+
+1. Open **Plugins** in the DSH sidebar.
+2. Choose **Add plugin**.
+3. Enter the package name and start the installation:
+
+   ```text
+   dsh-abyssal-whale
+   ```
+
+4. Keep the installed bundle switched on.
+
+The npm install is the updatable distribution. Opening **Plugins > Abyssal Whale** asks DSH to check the registry for newer compatible versions; the bundle page has a **Versions** section with **Check again** and **Update**. Update replaces the installed version in place, without a manual uninstall. DSH reports when a reload or restart is needed. This is an on-demand registry check, not a background auto-install. pnpm's configured release-age policy can delay a just-published version; it becomes available when that window passes.
+
+### From a pinned Git commit (fallback)
 
 1. Open **Plugins** in the DSH sidebar.
 2. Choose **Add plugin**.
@@ -58,11 +73,11 @@ The stock click-triggered home whale is replaced by the theme's static scene whi
 
 4. Keep the installed bundle switched on.
 
-Pinning the full 40-character commit makes the installation reproducible and lets DSH Plugin Manager treat it as an updatable Git bundle. Use the commit shown in the latest release notes when a newer version is available.
+Pinning the full 40-character commit makes the installation reproducible, but Git installs do not show the npm **Versions** section. To move to registry updates, remove the Git bundle and install `dsh-abyssal-whale` from npm. DSH's Discover view can update a Git bundle only through a configured plugin index that lists the newer commit.
 
 ### From a release
 
-Download `dsh-abyssal-whale-1.4.0.tgz` from [Releases](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases), extract it, and point **Add plugin** at the extracted `package` folder. A local clone of this repository can be selected the same way.
+Download `dsh-abyssal-whale-1.4.1.tgz` from [Releases](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases), extract it, and point **Add plugin** at the extracted `package` folder. A local clone of this repository can be selected the same way. Tarball and local-folder installs are not updatable through the Versions section.
 
 The bundle has no runtime dependencies and no build step. It is installed and enabled by DSH but remains a normal third-party theme plugin: it makes no calls to any external service.
 

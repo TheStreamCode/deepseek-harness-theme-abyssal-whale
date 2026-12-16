@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-16
+
+### Changed
+
+- Published the bundle on npm as `dsh-abyssal-whale`. Install it from the registry to let DSH's built-in **Versions** section check for newer compatible releases and update in place.
+- README install steps now recommend npm and explain the DSH update flow. The commit-pinned Git and tarball installs remain available as fallbacks, but they do not get the registry version list.
+
 ## [1.4.0] - 2026-12-16
 
 ### Added
@@ -60,7 +67,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Original static whale scene on the blank home, matching hero mark and transparent plugin icon, embedded in the bundle with no runtime requests.
 - Node test suite, manifest and asset checks, GitHub Actions CI, screenshots and installation documentation.
 
-[Unreleased]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.4.1
 [1.4.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.4.0
 [1.3.1]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.3.1
 [1.3.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.3.0
