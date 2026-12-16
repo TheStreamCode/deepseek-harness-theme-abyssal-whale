@@ -5,10 +5,6 @@ window.__ModuleLoader__.load({
     const h = React.createElement;
     const SOURCE = 'dsh-abyssal-whale';
     const STYLE_ID = 'dsh-abyssal-whale-style';
-    // Viewports from 21:9 through 5:2 that are wide enough for the ultrawide
-    // hero. The <picture> source and its CSS rule share this exact condition.
-    const ULTRAWIDE_HERO_MEDIA =
-      '(min-width: 1867px) and (min-aspect-ratio: 21/9) and (max-aspect-ratio: 5/2)';
 
     // Public DSH colour tokens, versioned against 0.3.0-rc.2. The light half
     // intentionally mirrors the dark palette: the theme enforces dark while
@@ -238,6 +234,7 @@ window.__ModuleLoader__.load({
   inset: 0;
   z-index: -1;
   overflow: hidden;
+  container-type: size;
   pointer-events: none;
   user-select: none;
 }
@@ -259,7 +256,7 @@ window.__ModuleLoader__.load({
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  container-type: inline-size;
+  container-type: size;
   pointer-events: none;
   user-select: none;
 }
@@ -288,6 +285,9 @@ window.__ModuleLoader__.load({
   display: block;
   flex: none;
 }
+.dsh-aw-art-wide {
+  display: none;
+}
 @media (max-height: 760px) {
   .dsh-aw-art {
     width: min(82%, 1040px);
@@ -308,13 +308,18 @@ window.__ModuleLoader__.load({
     opacity: 0.78;
   }
 }
-/* On ultrawide viewports (~21:9) the new-session hero uses the extended
-   artwork (3104 x 1380, star field widened at the sides) and fills 100% of
-   the pane. object-fit keeps the whale and moon undistorted; any excess is
-   taken from the added star-field margins. Standard screens keep the
-   original artwork and its centered layout. */
-@media ${ULTRAWIDE_HERO_MEDIA} {
-  .dsh-aw-art {
+/* The wide layouts are triggered by the actual scene box, not by the window.
+   The hero switches where its cap starts leaving gutters: 1320 / 0.96 = 1375
+   at normal heights, or 1040 / 0.82 = 1269 at heights up to 760 px. The
+   aspect window prevents the smaller threshold from affecting tall panes.
+   The seabed switches at its equivalent 1680 px cap. Panes outside the
+   aspect window, including 16:9 and 32:9, keep the centered artwork. */
+@container (min-width: 1269px) and (min-aspect-ratio: 195/100) and (max-aspect-ratio: 5/2) {
+  .dsh-aw-art-base {
+    display: none;
+  }
+  .dsh-aw-art-wide {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -335,10 +340,7 @@ window.__ModuleLoader__.load({
     opacity: 0.3;
   }
 }
-/* On very wide Chat panes the centered panorama leaves black gutters at the
-   sides. There the artwork spans the whole Chat pane so the kelp, coral and
-   jellyfish clusters reach both pane edges. */
-@container (min-width: 1867px) {
+@container (min-width: 1867px) and (min-aspect-ratio: 195/100) and (max-aspect-ratio: 5/2) {
   .dsh-aw-seabed {
     width: 100%;
   }
@@ -360,25 +362,26 @@ window.__ModuleLoader__.load({
         'div',
         { className: 'dsh-aw-scene', 'aria-hidden': 'true' },
         h(
-          'picture',
-          null,
-          h('source', {
-            media: ULTRAWIDE_HERO_MEDIA,
-            srcSet: HERO_WIDE_IMAGE,
+          'img',
+          {
+            className: 'dsh-aw-art dsh-aw-art-base',
+            src: HERO_IMAGE,
+            alt: '',
+            width: 1672,
+            height: 941,
+            draggable: false,
+          },
+        ),
+        h(
+          'img',
+          {
+            className: 'dsh-aw-art dsh-aw-art-wide',
+            src: HERO_WIDE_IMAGE,
+            alt: '',
             width: 3104,
             height: 1380,
-          }),
-          h(
-            'img',
-            {
-              className: 'dsh-aw-art',
-              src: HERO_IMAGE,
-              alt: '',
-              width: 1672,
-              height: 941,
-              draggable: false,
-            },
-          ),
+            draggable: false,
+          },
         ),
       );
     }

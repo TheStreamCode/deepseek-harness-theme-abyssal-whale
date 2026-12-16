@@ -42,7 +42,7 @@ The stock click-triggered home whale is replaced by the theme's static scene whi
 - The package declares `engines.dsh: "^0.3.0-rc.2"`.
 - Optional compatibility bridge: Free Search plugin `1.2.2` in the same profile. It targets that version's namespaced classes and changes only colors. If Free Search changes its markup, the bridge may need an update; without Free Search the rest of the theme works unchanged.
 - Verified on DSH Desktop on Windows 11. Other hosts and platforms have not been verified.
-- Ultrawide layouts are tuned for 3440 × 1440 displays and activate only inside the CSS ranges described in [`docs/ultrawide.md`](docs/ultrawide.md); other sizes keep the original composition.
+- Ultrawide layouts use pane container queries for wide landscape panes as described in [`docs/ultrawide.md`](docs/ultrawide.md); other pane shapes keep the original composition.
 
 ## Install
 
@@ -76,12 +76,12 @@ DSH's Appearance setting persists only its built-in `light`, `dark` and `system`
 
 ### Ultrawide layouts
 
-On 3440 × 1440-class ultrawide displays, both decorative layers use the available width instead of sitting inside large black gutters:
+On wide landscape panes, such as a 3440 × 1440 display, both decorative layers use the available width instead of sitting inside large black gutters:
 
-- **Chat seabed:** when the Chat pane is at least 1867 CSS px wide, `.dsh-aw-seabed` spans 100% of the pane instead of being capped at 1680 px and centered. The kelp, coral and jellyfish clusters at the sides then meet the sidebar edge and the outer edge of the window, while the transparent center keeps the transcript readable.
-- **New-session hero:** on viewports at least 1867 CSS px wide with an aspect ratio from 21:9 through 5:2, a `<picture>` source selects [`art/hero-wide.webp`](art/hero-wide.webp) and the hero fills the pane. This 3104 × 1380 derivative of the original scene keeps the whale, moon and bubbles intact and extends the star field sideways with the artwork's own star sprites.
+- **Chat seabed:** when the actual Chat pane is at least 1867 CSS px wide and its aspect ratio is between 1.95 and 2.5, `.dsh-aw-seabed` spans 100% of the pane instead of being capped at 1680 px and centered. The kelp, coral and jellyfish clusters at the sides then meet the sidebar edge and the outer edge of the window, while the transparent center keeps the transcript readable.
+- **New-session hero:** when the scene box is at least 1269 CSS px wide in the same aspect window, a container query hides the original image and displays [`art/hero-wide.webp`](art/hero-wide.webp), which fills the pane. This 3104 × 1380 derivative of the original scene keeps the whale, moon and bubbles intact and extends the star field sideways with the artwork's own star sprites. The hero and seabed switch at their own width caps, so the two thresholds are intentionally different.
 
-Smaller panes, split panes, the compact above-composer seabed band and standard new-session viewports keep the original layout and artwork. See [`docs/ultrawide.md`](docs/ultrawide.md) for measurements, breakpoint rationale, bundle-size impact and verification notes.
+The queries use the actual scene box, so sidebar width, split panes and display scaling follow the available space. Narrower and compact panes, and 16:9, 16:10 or 32:9 panes outside the aspect window, keep the original layout and artwork. See [`docs/ultrawide.md`](docs/ultrawide.md) for the thresholds, the width matrix, bundle-size impact and verification notes.
 
 ## Palette
 
