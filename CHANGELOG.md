@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-16
+
+### Changed
+
+- Replaced the chat backdrop with a new 1983 × 793 pixel-art illustration: two manta rays on the left, a whale's fluke entering from the bottom right, bubbles and sparse stars around a transparent center. The embedded WebP is 108,206 bytes, down from 191,654 bytes.
+- Removed the stock composer-seat fade across the chat artwork while Abyssal Whale's chat layer is active. The fade override is scoped to `[data-composer-seat][data-conversation-region="composer"]` inside the themed chat; the opaque composer card and all text styles are unchanged.
+- Updated the README preview and the artwork provenance wording.
+
 ## [1.4.1] - 2026-12-16
 
 ### Changed
@@ -67,7 +75,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Original static whale scene on the blank home, matching hero mark and transparent plugin icon, embedded in the bundle with no runtime requests.
 - Node test suite, manifest and asset checks, GitHub Actions CI, screenshots and installation documentation.
 
-[Unreleased]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.5.0
 [1.4.1]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.4.1
 [1.4.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.4.0
 [1.3.1]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.3.1

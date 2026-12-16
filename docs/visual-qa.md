@@ -26,6 +26,22 @@ Automated checks prove the manifest contract, token coverage, contrast ratios, s
 | Embedded conversations and non-Chat views | Hidden by CSS; not exhaustively reviewed | Nearest Chat flow is the target; embedded variants explicitly hide the backdrop. |
 | macOS, Linux, DSH Web | Not verified | macOS glass tokens are covered by tests but not visually reviewed. |
 
+## Chat artwork refresh (1.5.0)
+
+- **Date:** 2026-12-16
+- **Theme:** Abyssal Whale 1.5.0
+- **Host:** DeepSeek Harness `0.3.0-rc.2` Desktop, Windows 11, 150% display scaling
+- **Window:** maximized 3840 × 2160 physical px, about 2560 × 1440 CSS px
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Active Chat, full window | Verified live in 1.5.0 | Two manta rays sit on the left, the whale fluke enters from the bottom right, and bubbles and sparse stars frame the scene. White transcript text remains readable. The opaque composer sits over the lower center while the artwork continues visibly to the bottom and side edges. |
+| Active Chat, narrow and split widths | Not re-captured with this artwork | The container rules are unchanged from the 1.4.0 geometry matrix above; the new artwork has not been visually reviewed at every compact width. |
+| Bottom fade removal | Verified live in 1.5.0 | The stock composer-seat gradient no longer darkens the artwork across the bottom. The override is scoped to the themed active Chat and leaves the composer card opaque. |
+| Chat artwork asset | Verified in 1.5.0 | 1983 × 793 WebP with alpha, 108,206 bytes; transparency and edges were checked against the supplied regenerated PNG. The previous 1.3.0 image was 191,654 bytes. |
+
+The rows in the status table above document earlier reviews. This section records the 1.5.0 visual refresh and supersedes its chat-artwork rows. Width geometry for the unchanged container rules remains in [`ultrawide.md`](ultrawide.md).
+
 ## Ultrawide review (3440 × 1440)
 
 - **Date:** 2026-12-16

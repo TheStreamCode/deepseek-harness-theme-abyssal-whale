@@ -252,6 +252,7 @@ test('the stylesheet is present locally and contains no motion or network primit
   assert.match(style.textContent, /\.dsh-aw-chat-scene\b/);
   assert.match(style.textContent, /\.dsh-aw-seabed\b/);
   assert.match(style.textContent, /\[data-chat-flow\]/);
+  assert.match(style.textContent, /\[data-conversation-content\]:has\(\.dsh-aw-chat-scene\) \[data-composer-seat\]\[data-conversation-region="composer"\] \{\s*background: transparent;\s*\}/, 'the active Chat backdrop removes the composer-seat bottom fade');
   assert.doesNotMatch(style.textContent, /@keyframes|\banimation\b|\btransition\b/);
   assert.doesNotMatch(style.textContent, /url\(|@import/);
   const heightAt = style.textContent.indexOf('@media (max-height: 760px)');

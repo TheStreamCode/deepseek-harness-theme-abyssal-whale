@@ -92,7 +92,7 @@ const seabedPreview = readFileSync(path.join(ROOT, 'docs/seabed-preview.webp'));
 assert.equal(seabedPreview.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(seabedPreview.subarray(8, 12).toString('ascii'), 'WEBP');
 assert.ok(seabedPreview.length > 8 * 1024 && seabedPreview.length < 512 * 1024, 'seabed preview is a compact asset');
-assert.match(read('README.md'), /^!\[The transparent seabed layer shown on pure black\]\(docs\/seabed-preview\.webp\)$/m);
+assert.match(read('README.md'), /^!\[The transparent chat artwork shown on pure black\]\(docs\/seabed-preview\.webp\)$/m);
 assert.match(read('README.md'), /\[docs\/visual-qa\.md\]\(docs\/visual-qa\.md\)/);
 assert.match(read('README.md'), /\[`docs\/artwork\.md`\]\(docs\/artwork\.md\)/);
 assert.match(read('README.md'), /\[`docs\/ultrawide\.md`\]\(docs\/ultrawide\.md\)/);

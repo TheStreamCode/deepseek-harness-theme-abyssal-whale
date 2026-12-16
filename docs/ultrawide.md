@@ -50,7 +50,7 @@ The new rule is:
 }
 ```
 
-At the reference pane the seabed grows from 1680 to 2484 CSS px wide (about +48%). It stays bottom-anchored, keeps its 0.8 opacity and scales uniformly to roughly 2484 × 993 CSS px. The opaque pixels of the 1983 × 793 source reach both canvas edges, so the side kelp, coral, jellyfish and bubbles meet the pane boundary. `overflow: hidden` on the scene clips the transparent margins, and the transparent centre keeps the transcript readable.
+At the reference pane the chat artwork grows from 1680 to 2484 CSS px wide (about +48%). It stays bottom-anchored, keeps its 0.8 opacity and scales uniformly to roughly 2484 × 993 CSS px. The whale tail and the left-side manta rays approach the pane boundary, the bubbles remain near the sides, and the transparent centre keeps the transcript readable. `overflow: hidden` on the scene clips anything beyond the canvas.
 
 The compact rules at 920 px and below and the `prefers-reduced-transparency` / `prefers-contrast` fallbacks remain after this query. Adding the aspect window means a 5120 × 1440 pane no longer grows the seabed without limit: it keeps the 1680 px cap and the original layout.
 
@@ -138,7 +138,7 @@ The reference screen was reviewed in the real DSH Desktop client (3440 × 1440 d
 
 | Surface | Result |
 | --- | --- |
-| Active Chat, ultrawide full pane | The seabed runs from the sidebar edge to the window's right edge. Left kelp starts at the pane's left boundary, right kelp reaches the outer edge, and the transcript and composer remain clear. |
+| Active Chat, ultrawide full pane | The chat artwork uses the full pane width. The whale tail reaches the right margin and the manta rays sit on the left; the transcript and composer remain clear. |
 | Blank new session, ultrawide | The wide hero fills the pane from the sidebar edge to the right edge and from top to bottom. Whale, moon, bubbles and stars keep their proportions; the title and composer remain legible. |
 | Other viewport and pane sizes | Geometry checked in the browser width matrix above. Full-shell screenshots were not captured at every width. |
 
