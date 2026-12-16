@@ -35,6 +35,7 @@
     "locale/*.json",
     "icon.png",
     "art/hero.webp",
+    "art/hero-wide.webp",
     "art/seabed.webp",
     "docs",
     "scripts",

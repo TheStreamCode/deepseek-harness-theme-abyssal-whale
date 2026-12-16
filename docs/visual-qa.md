@@ -26,6 +26,24 @@ Automated checks prove the manifest contract, token coverage, contrast ratios, s
 | Embedded conversations and non-Chat views | Hidden by CSS; not exhaustively reviewed | Nearest Chat flow is the target; embedded variants explicitly hide the backdrop. |
 | macOS, Linux, DSH Web | Not verified | macOS glass tokens are covered by tests but not visually reviewed. |
 
+## Ultrawide review (3440 × 1440)
+
+- **Date:** 2026-12-16
+- **Theme:** Abyssal Whale 1.3.1 plus the ultrawide-support change
+- **Host:** DeepSeek Harness `0.3.0-rc.2` Desktop, Windows 11, 125% display scaling
+- **Display and window:** 3440 × 1440 ultrawide display; maximized window 3440 × 1380 (Windows work area); CSS viewport ≈ 2752 × 1104 with a Chat pane ≈ 2484 CSS px wide
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Active Chat, ultrawide full pane | Verified in the real client | The seabed runs from the sidebar edge to the window's right edge. Left kelp starts at the pane's left boundary, right kelp reaches the outer edge, and the transcript and composer remain clear. |
+| Blank new session, ultrawide | Verified in the real client and in an independent UX review | The wide hero fills the pane from the sidebar edge to the right edge and from top to bottom. Whale, moon, bubbles and stars keep their pixel-art proportions; the title and composer remain legible over the artwork. |
+| Standard and compact layouts | Geometry verified in the local width harness; full-shell capture not repeated | At 1100 × 900 the compact seabed kept its 100% width, 150 px bottom offset and 0.34 opacity. At 1280 × 800 and 1600 × 900 the hero used 96%, the seabed 90%, and neither wide rule matched. At 3840 × 2160 (16:9) both kept the original 1320 px and 1680 px caps. |
+| Other ultrawide ratios and scaling factors | Geometry verified in the local width harness; full-shell screenshots not repeated | The harness covered 1536/1537 × 650, 1643 × 704, 1720 × 720 (3440 × 1440 at 200%), 2000 × 850, 2134/2135 × 900, 2293 × 960 (150%), 2560 × 1080, 2752 × 1104 (125% reference), 3440 × 1440 (100%) and 3840 × 1600. The full measurements are in [`ultrawide.md`](ultrawide.md). At 5120 × 1440 (32:9) the aspect guard kept both layers on their original caps. |
+
+The first two rows were captured by the contributor in the real DSH client on the reference screen. The remaining rows were measured on 2026-12-16 in a local Chromium 159 harness that loaded the final stylesheet and embedded assets with a 268 px sidebar. The harness measured rendered boxes and rule selection; it did not reproduce the complete DSH shell. The container-query revision switches the hero at its own 1269 px cap and the seabed at 1867 px, inside a shared 1.95 to 2.5 pane aspect window. It was checked at both sides of each boundary; the two layers intentionally do not switch together.
+
+The ultrawide rows were added with the ultrawide-support pull request; the rows above document the 1.3.1 review.
+
 ## Review procedure
 
 1. Enable Abyssal Whale in **Plugins** and reload once if the updated client was already open before installation.
@@ -34,5 +52,6 @@ Automated checks prove the manifest contract, token coverage, contrast ratios, s
 4. Open **Free Search** with plugin version 1.2.2. Check the engine page, a collapsed section, an expanded tool row, a dropdown, a focused input and a save/discard boundary.
 5. Review code blocks, diffs, settings, onboarding and dialogs. Report any off-palette surface with a screenshot that has private titles and paths removed.
 6. To test accessibility fallbacks, use an operating-system or browser setting that reduces transparency or increases contrast, or emulate the media features in DevTools.
+7. On an ultrawide display (for example 3440 × 1440), confirm that the Chat seabed meets both pane edges and that a blank new session shows the wide hero edge to edge without hiding the whale, moon or title. Check a standard-width window as well, where the original centered hero must remain.
 
 The bridge targets Free Search 1.2.2's namespaced classes. If a later Free Search release changes its markup or adds new surfaces, repeat this checklist and update the bridge rather than editing the installed plugin.
