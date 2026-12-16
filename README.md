@@ -68,7 +68,7 @@ The npm install is the updatable distribution. Opening **Plugins > Abyssal Whale
 3. Paste the commit-pinned Git package spec for this release and start the installation:
 
    ```text
-   github:TheStreamCode/deepseek-harness-theme-abyssal-whale#63212ee5ed9eae71a2e65c1e1b778b6558e3a6f1
+   github:TheStreamCode/deepseek-harness-theme-abyssal-whale#074659196c02237a5b47e72b7b36e7917ed4d2c3
    ```
 
 4. Keep the installed bundle switched on.
