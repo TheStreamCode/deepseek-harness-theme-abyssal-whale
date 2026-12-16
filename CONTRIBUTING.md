@@ -36,7 +36,7 @@ When a DSH update adds semantic theme tokens, update [`tests/upstream-theme-toke
 
 ## Releases
 
-Update the version and changelog, run `npm run validate`, push the release commit and tag, create the GitHub release with its tarball, and publish the same validated tree with `npm publish`. DSH users installed from npm get the new version through the built-in **Versions** section. Never commit registry tokens or put them in command lines recorded in logs.
+Update the version and changelog, run `npm run validate`, push the release commit and tag. A pushed `v*` tag runs `.github/workflows/publish.yml`, which validates the tagged tree and publishes it to npm through GitHub Actions OIDC trusted publishing. No npm token is stored in the repository. Configure the package's trusted publisher for workflow `publish.yml` in repository `TheStreamCode/deepseek-harness-theme-abyssal-whale`; use `npm trust github` or the package settings on npmjs.com if the workflow filename changes. The workflow can also be dispatched with an existing tag. After npm accepts the version, create the GitHub release with its tarball and notes. DSH users installed from npm get the new version through the built-in **Versions** section.
 
 ## License
 
