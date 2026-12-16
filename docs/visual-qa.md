@@ -29,7 +29,7 @@ Automated checks prove the manifest contract, token coverage, contrast ratios, s
 ## Ultrawide review (3440 × 1440)
 
 - **Date:** 2026-12-16
-- **Theme:** Abyssal Whale 1.3.1 plus the ultrawide-support change
+- **Theme:** Abyssal Whale 1.4.0
 - **Host:** DeepSeek Harness `0.3.0-rc.2` Desktop, Windows 11, 125% display scaling
 - **Display and window:** 3440 × 1440 ultrawide display; maximized window 3440 × 1380 (Windows work area); CSS viewport ≈ 2752 × 1104 with a Chat pane ≈ 2484 CSS px wide
 
