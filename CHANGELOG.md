@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Static cobalt glow around the composer on both the blank new-session screen and active Chat views. The halo brightens slightly on focus, respects reduced-transparency and increased-contrast preferences, and uses no animation or script.
+- Cobalt caret and text selection, visible focus rings for composer controls, and a subtle hover brightening.
+- A neutral English chat preview for the README. The existing home preview was refreshed with the composer halo; both are illustrative renders with sample content and no personal session data.
+
+### Changed
+
+- Raised compact chat-artwork opacity from 0.34 to 0.48 at 920 px and below, and from 0.30 to 0.42 at 520 px and below.
+
 ## [1.5.1] - 2026-12-16
 
 ### Changed

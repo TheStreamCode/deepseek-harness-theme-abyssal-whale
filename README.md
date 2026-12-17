@@ -4,9 +4,13 @@
 [![Latest release](https://img.shields.io/github/v/release/TheStreamCode/deepseek-harness-theme-abyssal-whale?display_name=tag)](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4d6bfe.svg)](LICENSE)
 
-**Abyssal Whale is an unofficial DeepSeek Harness plugin and theme: a static, OLED-first pixel-art dark theme for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH).** It ships as an installable DeepSeek Harness theme plugin bundle with true-black surfaces, deep cobalt light, original pixel-art whale artwork on the blank home screen, a whale-tail and manta backdrop behind active chats, and matching Free Search settings surfaces.
+**Abyssal Whale is an unofficial DeepSeek Harness plugin and theme: a static, OLED-first pixel-art dark theme for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH).** It ships as an installable DeepSeek Harness theme plugin bundle with true-black surfaces, deep cobalt light, original pixel-art whale artwork on the blank home screen, a whale-tail and manta backdrop behind active chats, a soft composer halo, and matching Free Search settings surfaces.
 
 ![Abyssal Whale applied to the DeepSeek Harness home screen](docs/preview.webp)
+
+![Abyssal Whale active chat preview with sample English content and a soft halo around the composer](docs/chat-preview.webp)
+
+The home and chat previews are illustrative screenshots with sample English content. No personal session names or messages are shown.
 
 Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no network requests. The artwork is embedded directly in the client bundle as optimized image data.
 
@@ -30,8 +34,10 @@ Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no n
 - An original pixel-art whale, star field and pixel moon on the blank home, with a matching compact whale mark before the headline and a matching plugin icon.
 - A second original pixel-art layer in active Chat views: two manta rays on the left, a whale's fluke entering from the bottom right, bubbles and sparse stars. It is dimmed, static and anchored behind the transcript and composer.
 - Container-aware placement for the chat artwork: a full Chat pane keeps the side composition, while a narrower or split pane moves a lower-opacity version above the composer. Reduced-transparency preferences hide it, and increased-contrast preferences soften it. The stock bottom fade is removed while this layer is active, so the artwork reaches the composer edge; the composer card stays opaque.
+- A soft, static blue halo around the composer on both the blank new-session screen and active Chat views. It follows the card, brightens slightly when the field has focus, and is hidden for reduced transparency. Increased contrast replaces it with a solid outline. No animation or extra script is used.
+- Cobalt caret and text selection, plus visible focus rings and a subtle hover brightening for composer controls.
 - A scoped palette bridge for the optional **Free Search** settings page (`dsh-free-search` 1.2.2): its cards, inputs, pills, buttons, badges, dropdowns, tooltips, activity rows and compact navigation use the same navy and cobalt palette instead of the plugin's hard-coded neutral grays. Its layout, controls and own motion are unchanged.
-- Native DSH typography, spacing and controls are left untouched. The theme only changes color and adds its own home illustration.
+- Native DSH typography, spacing and control placement are left intact. The theme changes color, adds its illustrations and a small composer halo, and strengthens composer focus states.
 
 ![The transparent chat artwork shown on pure black](docs/seabed-preview.webp)
 

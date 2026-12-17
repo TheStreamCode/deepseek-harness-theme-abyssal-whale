@@ -272,6 +272,39 @@ window.__ModuleLoader__.load({
 [data-conversation-content]:has(.dsh-aw-chat-scene) [data-composer-seat][data-conversation-region="composer"] {
   background: transparent;
 }
+/* Quiet blue light around the input follows the artwork in standalone conversations. */
+[data-conversation-content]:not([data-conversation-variant="embedded"]):has(.dsh-aw-frame) [data-composer-card] {
+  box-shadow: var(--dsw-elevation-soft), inset 0 1px 0 rgba(175, 213, 255, 0.10);
+}
+[data-conversation-content]:not([data-conversation-variant="embedded"]):has(.dsh-aw-frame) [data-composer-card]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1px rgba(126, 172, 255, 0.14),
+    0 0 24px 0 rgba(77, 122, 255, 0.24),
+    0 0 64px 4px rgba(43, 94, 231, 0.13);
+  opacity: 0.74;
+}
+[data-conversation-content]:not([data-conversation-variant="embedded"]):has(.dsh-aw-frame) [data-composer-card]:focus-within::before {
+  opacity: 0.88;
+}
+[data-conversation-content]:not([data-conversation-variant="embedded"]):has(.dsh-aw-frame) [data-composer-card] button:focus-visible {
+  outline: 2px solid rgba(126, 172, 255, 0.72);
+  outline-offset: 2px;
+}
+[data-conversation-content]:not([data-conversation-variant="embedded"]):has(.dsh-aw-frame) [data-composer-card] button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+[data-composer-input] {
+  caret-color: #82b6ff;
+}
+::selection {
+  background: rgba(77, 107, 254, 0.40);
+  color: #f2f7ff;
+}
 .dsh-aw-seabed {
   position: absolute;
   left: 50%;
@@ -334,13 +367,13 @@ window.__ModuleLoader__.load({
     width: 100%;
     height: auto;
     bottom: 150px;
-    opacity: 0.34;
+    opacity: 0.48;
   }
 }
 @container (max-width: 520px) {
   .dsh-aw-seabed {
     bottom: 148px;
-    opacity: 0.3;
+    opacity: 0.42;
   }
 }
 @container (min-width: 1867px) and (min-aspect-ratio: 195/100) and (max-aspect-ratio: 5/2) {
@@ -352,10 +385,20 @@ window.__ModuleLoader__.load({
   .dsh-aw-seabed {
     display: none;
   }
+  [data-conversation-content]:not([data-conversation-variant="embedded"]):has(.dsh-aw-frame) [data-composer-card]::before {
+    display: none;
+  }
 }
 @media (prefers-contrast: more) {
   .dsh-aw-seabed {
     opacity: 0.45;
+  }
+  [data-conversation-content]:not([data-conversation-variant="embedded"]):has(.dsh-aw-frame) [data-composer-card]::before {
+    display: none;
+  }
+  [data-conversation-content]:not([data-conversation-variant="embedded"]):has(.dsh-aw-frame) [data-composer-card] {
+    outline: 1px solid rgba(140, 184, 255, 0.72);
+    outline-offset: 1px;
   }
 }
 `.trim() + '\n' + FREE_SEARCH_COMPAT.trim();

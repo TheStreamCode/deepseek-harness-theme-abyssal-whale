@@ -42,6 +42,23 @@ Automated checks prove the manifest contract, token coverage, contrast ratios, s
 
 The rows in the status table above document earlier reviews. This section records the 1.5.0 visual refresh and supersedes its chat-artwork rows. Width geometry for the unchanged container rules remains in [`ultrawide.md`](ultrawide.md).
 
+## Composer glow refresh (1.6.0)
+
+- **Date:** 2026-12-17
+- **Theme:** Abyssal Whale 1.6.0 working preview
+- **Host:** DeepSeek Harness `0.3.0-rc.2` Desktop, Windows 11, 150% display scaling
+- **Window:** maximized 3840 × 2160 physical px, about 2560 × 1440 CSS px
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Active Chat and blank new session | Verified live in the local preview build | The same static cobalt halo surrounds the composer in both standalone views. The embedded-conversation variant is excluded. The halo is deliberately light at rest and brightens slightly when the composer has focus. |
+| Caret, selection, focus and hover | CSS specified and unit-checked; not every pointer state was captured | Cobalt caret and text selection; composer buttons get a visible focus ring and a subtle hover brightening. |
+| Reduced transparency and increased contrast | CSS paths tested; not manually toggled | Reduced transparency hides the halo. Increased contrast hides it and replaces it with a 1 px solid outline. |
+| Compact artwork | Verified in the local 1100 × 900 Chromium render; layout geometry unchanged | The tail and manta rays remain visible at the raised compact opacity: 0.48 at 920 px and below, and 0.42 at 520 px and below. |
+| README previews | Refreshed illustrative screenshots | The home and chat previews are 1600 × 1000 renders with sample English text and fictional sample sessions only. No personal session names or messages are shown. |
+
+The home and chat previews are there to show the visual direction, not as live captures of a user's profile. The 1.6.0 live review used the locally installed preview build.
+
 ## Ultrawide review (3440 × 1440)
 
 - **Date:** 2026-12-16
@@ -53,7 +70,7 @@ The rows in the status table above document earlier reviews. This section record
 | --- | --- | --- |
 | Active Chat, ultrawide full pane | Verified in the real client | The seabed runs from the sidebar edge to the window's right edge. Left kelp starts at the pane's left boundary, right kelp reaches the outer edge, and the transcript and composer remain clear. |
 | Blank new session, ultrawide | Verified in the real client and in an independent UX review | The wide hero fills the pane from the sidebar edge to the right edge and from top to bottom. Whale, moon, bubbles and stars keep their pixel-art proportions; the title and composer remain legible over the artwork. |
-| Standard and compact layouts | Geometry verified in the local width harness; full-shell capture not repeated | At 1100 × 900 the compact seabed kept its 100% width, 150 px bottom offset and 0.34 opacity. At 1280 × 800 and 1600 × 900 the hero used 96%, the seabed 90%, and neither wide rule matched. At 3840 × 2160 (16:9) both kept the original 1320 px and 1680 px caps. |
+| Standard and compact layouts | Geometry verified in the local width harness; full-shell capture not repeated | At 1100 × 900 the compact seabed kept its 100% width, 150 px bottom offset and 0.48 opacity. At 1280 × 800 and 1600 × 900 the hero used 96%, the seabed 90%, and neither wide rule matched. At 3840 × 2160 (16:9) both kept the original 1320 px and 1680 px caps. |
 | Other ultrawide ratios and scaling factors | Geometry verified in the local width harness; full-shell screenshots not repeated | The harness covered 1536/1537 × 650, 1643 × 704, 1720 × 720 (3440 × 1440 at 200%), 2000 × 850, 2134/2135 × 900, 2293 × 960 (150%), 2560 × 1080, 2752 × 1104 (125% reference), 3440 × 1440 (100%) and 3840 × 1600. The full measurements are in [`ultrawide.md`](ultrawide.md). At 5120 × 1440 (32:9) the aspect guard kept both layers on their original caps. |
 
 The first two rows were captured by the contributor in the real DSH client on the reference screen. The remaining rows were measured on 2026-12-16 in a local Chromium 159 harness that loaded the final stylesheet and embedded assets with a 268 px sidebar. The harness measured rendered boxes and rule selection; it did not reproduce the complete DSH shell. The container-query revision switches the hero at its own 1269 px cap and the seabed at 1867 px, inside a shared 1.95 to 2.5 pane aspect window. It was checked at both sides of each boundary; the two layers intentionally do not switch together.

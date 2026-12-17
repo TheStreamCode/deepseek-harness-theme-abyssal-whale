@@ -29,7 +29,7 @@ for (const [subpath, target] of Object.entries(pkg.exports)) {
   }
 }
 
-const requiredFiles = ['index.js', 'client.js', 'cordis.patch.yml', 'icon.png', 'art/hero.webp', 'art/hero-wide.webp', 'art/seabed.webp', 'docs/preview.webp', 'docs/seabed-preview.webp', 'docs/visual-qa.md', 'docs/artwork.md', 'docs/ultrawide.md', 'README.md', 'LICENSE', 'locale/en.json'];
+const requiredFiles = ['index.js', 'client.js', 'cordis.patch.yml', 'icon.png', 'art/hero.webp', 'art/hero-wide.webp', 'art/seabed.webp', 'docs/preview.webp', 'docs/chat-preview.webp', 'docs/seabed-preview.webp', 'docs/visual-qa.md', 'docs/artwork.md', 'docs/ultrawide.md', 'README.md', 'LICENSE', 'locale/en.json'];
 for (const file of requiredFiles) assert.ok(existsSync(path.join(ROOT, file)), `required file ${file}`);
 for (const entry of pkg.files) {
   if (entry.includes('*')) {
@@ -86,8 +86,14 @@ assert.ok(seabed.length > 64 * 1024 && seabed.length < 300 * 1024, 'seabed artwo
 const preview = readFileSync(path.join(ROOT, 'docs/preview.webp'));
 assert.equal(preview.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(preview.subarray(8, 12).toString('ascii'), 'WEBP');
-assert.ok(preview.length > 20 * 1024 && preview.length < 1024 * 1024, 'README preview is a compact real screenshot');
+assert.ok(preview.length > 20 * 1024 && preview.length < 1024 * 1024, 'README home preview is a compact illustrative screenshot');
 assert.match(read('README.md'), /^!\[Abyssal Whale applied to the DeepSeek Harness home screen\]\(docs\/preview\.webp\)$/m);
+const chatPreview = readFileSync(path.join(ROOT, 'docs/chat-preview.webp'));
+assert.equal(chatPreview.subarray(0, 4).toString('ascii'), 'RIFF');
+assert.equal(chatPreview.subarray(8, 12).toString('ascii'), 'WEBP');
+assert.ok(chatPreview.length > 20 * 1024 && chatPreview.length < 1024 * 1024, 'README chat preview is a compact illustrative screenshot');
+assert.match(read('README.md'), /^!\[Abyssal Whale active chat preview with sample English content and a soft halo around the composer\]\(docs\/chat-preview\.webp\)$/m);
+assert.match(read('README.md'), /The home and chat previews are illustrative screenshots with sample English content\. No personal session names or messages are shown\./);
 const seabedPreview = readFileSync(path.join(ROOT, 'docs/seabed-preview.webp'));
 assert.equal(seabedPreview.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(seabedPreview.subarray(8, 12).toString('ascii'), 'WEBP');

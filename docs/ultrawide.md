@@ -112,7 +112,7 @@ The unit suite runs against the real `client.js` module contract and asserts the
 
 | Viewport | Pane | Aspect | Hero at this width | Seabed at this width |
 | --- | --- | --- | --- | --- |
-| 1100 × 900 | 832 × 900 | 0.924 | Base, 798.7 px | Compact: 100%, bottom 150 px, opacity 0.34 |
+| 1100 × 900 | 832 × 900 | 0.924 | Base, 798.7 px | Compact: 100%, bottom 150 px, opacity 0.48 |
 | 1280 × 800 | 1012 × 800 | 1.265 | Base, 971.5 px | Base, 90% (910.8 px) |
 | 1536 × 650 | 1268 × 650 | 1.951 | Base, 1039.8 px (below 1269) | Base, 90% |
 | 1537 × 650 | 1269.3 × 650 | 1.953 | Wide, fills the pane | Base, 90% |

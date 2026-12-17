@@ -281,6 +281,34 @@ test('the stylesheet is present locally and contains no motion or network primit
   assert.doesNotMatch(CLIENT, /<script|<image/);
 });
 
+test('the composer glow covers standalone hero and chat views and respects accessibility preferences', () => {
+  const { state } = run();
+  const css = state.styleElements[0].textContent;
+  const glow = '[data-conversation-content]:not([data-conversation-variant="embedded"]):has(.dsh-aw-frame) [data-composer-card]';
+
+  assert.ok(css.includes(`${glow} {`), 'the glow base covers standalone hero and chat views');
+  assert.ok(css.includes(`${glow}::before {`), 'the glow is painted by a dedicated pseudo-element');
+  assert.ok(css.includes(`${glow}:focus-within::before {`), 'the halo brightens while the composer is focused');
+  assert.ok(css.includes(`${glow} button:focus-visible {`), 'composer controls get a visible focus ring');
+  assert.ok(css.includes(`${glow} button:hover:not(:disabled) {`), 'composer controls brighten on hover');
+  assert.match(css, /\[data-composer-input\] \{\s*caret-color: #82b6ff;\s*\}/);
+  assert.match(css, /::selection \{\s*background: rgba\(77, 107, 254, 0\.40\);\s*color: #f2f7ff;\s*\}/);
+
+  const reducedAt = css.indexOf('@media (prefers-reduced-transparency: reduce)');
+  const contrastAt = css.indexOf('@media (prefers-contrast: more)');
+  assert.ok(reducedAt >= 0 && contrastAt > reducedAt, 'accessibility fallbacks follow the layout rules');
+  const reducedBlock = css.slice(reducedAt, contrastAt);
+  const contrastBlock = css.slice(contrastAt);
+  assert.ok(reducedBlock.includes(`${glow}::before {`), 'reduced transparency hides the halo');
+  assert.match(contrastBlock, /outline: 1px solid rgba\(140, 184, 255, 0\.72\)/);
+  assert.ok(contrastBlock.includes(`${glow}::before {`), 'increased contrast replaces the halo with a solid edge');
+
+  const compactAt = css.indexOf('@container (max-width: 920px)');
+  const narrowAt = css.indexOf('@container (max-width: 520px)');
+  assert.match(css.slice(compactAt, narrowAt), /opacity: 0\.48;/);
+  assert.match(css.slice(narrowAt, css.indexOf('@container (min-width: 1867px)', narrowAt)), /opacity: 0\.42;/);
+});
+
 test('the optional Free Search settings page receives a scoped, theme-coloured bridge', () => {
   const { state } = run();
   const css = state.styleElements[0].textContent;
