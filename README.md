@@ -141,6 +141,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution scope and checks, [docs/
 
 Open **Plugins**, find **Abyssal Whale** and uninstall it. Removing the bundle restores the stock DSH palette and the stock home decoration. The built-in appearance preference remains dark; choose another option in Appearance if wanted.
 
+## Related DSH plugin
+
+For Muse Code subscription sign-in and models in DeepSeek Harness, see the related [Muse Code for DeepSeek Harness](https://github.com/TheStreamCode/dsh-muse-code) plugin.
+
 ## License
 
 [MIT](LICENSE) © 2026 Michael Gasperini. Code, documentation and original artwork are released under MIT; see [`docs/artwork.md`](docs/artwork.md) for artwork provenance and the AI-generation note.
