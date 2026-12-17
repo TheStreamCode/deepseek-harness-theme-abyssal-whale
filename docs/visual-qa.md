@@ -45,7 +45,7 @@ The rows in the status table above document earlier reviews. This section record
 ## Composer glow refresh (1.6.0)
 
 - **Date:** 2026-12-17
-- **Theme:** Abyssal Whale 1.6.0 working preview
+- **Theme:** Abyssal Whale 1.6.0
 - **Host:** DeepSeek Harness `0.3.0-rc.2` Desktop, Windows 11, 150% display scaling
 - **Window:** maximized 3840 × 2160 physical px, about 2560 × 1440 CSS px
 
