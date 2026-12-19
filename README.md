@@ -141,9 +141,15 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution scope and checks, [docs/
 
 Open **Plugins**, find **Abyssal Whale** and uninstall it. Removing the bundle restores the stock DSH palette and the stock home decoration. The built-in appearance preference remains dark; choose another option in Appearance if wanted.
 
-## Related DSH plugin
+## More DeepSeek Harness projects by TheStreamCode
 
-For Muse Code subscription sign-in and models in DeepSeek Harness, see the related [Muse Code for DeepSeek Harness](https://github.com/TheStreamCode/dsh-muse-code) plugin.
+Other unofficial projects from the same author:
+
+- [Translator](https://github.com/TheStreamCode/dsh-translator) ([npm](https://www.npmjs.com/package/@thestreamcode/dsh-translator)): a Translator sidebar page that translates between 187 languages with the active chat model, streaming output and bounded rolling history.
+- [Quick Search](https://github.com/TheStreamCode/dsh-search) ([npm](https://www.npmjs.com/package/@thestreamcode/dsh-search)): free-first web search with optional Exa, Tavily and Brave keys, keyless DuckDuckGo and Bing fallback, weather and scholar tools, and an API-key settings page.
+- [Memory](https://github.com/TheStreamCode/dsh-memory) ([npm](https://www.npmjs.com/package/@thestreamcode/dsh-memory)): curated cross-session memory with one `memory` tool, automatic prompt recall and a sidebar page for editing notes.
+- [Prompt Enhancer](https://github.com/TheStreamCode/dsh-prompt-enhancer) ([npm](https://www.npmjs.com/package/@thestreamcode/dsh-prompt-enhancer)): rewrites a composer draft with the chat model or a pinned model, with an editable system prompt and a sidebar page.
+- [Muse Code for DeepSeek Harness](https://github.com/TheStreamCode/dsh-muse-code) ([npm](https://www.npmjs.com/package/@thestreamcode/dsh-muse-code)): Meta Muse Code subscription provider and device-code sign-in for DeepSeek Harness.
 
 ## License
 
