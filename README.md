@@ -4,6 +4,8 @@
 [![Latest release](https://img.shields.io/github/v/release/TheStreamCode/deepseek-harness-theme-abyssal-whale?display_name=tag)](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4d6bfe.svg)](LICENSE)
 
+![Abyssal Whale cover: a pixel-art whale beneath a bright moon and aurora, with manta rays](assets/cover.webp)
+
 **Abyssal Whale is an unofficial DeepSeek Harness plugin and theme: a static, OLED-first pixel-art dark theme for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH).** It ships as an installable DeepSeek Harness theme plugin bundle with true-black surfaces, deep cobalt light, original pixel-art whale artwork on the blank home screen, a whale-tail and manta backdrop behind active chats, a soft composer halo, and matching Free Search settings surfaces.
 
 ![Abyssal Whale applied to the DeepSeek Harness home screen](docs/preview.webp)
@@ -18,7 +20,7 @@ Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no n
 
 | | |
 | --- | --- |
-| Package | `dsh-abyssal-whale` 1.6.0 |
+| Package | `dsh-abyssal-whale` 1.6.1 |
 | Distribution | npm (`dsh-abyssal-whale`), with GitHub and tarball fallbacks |
 | Type | DeepSeek Harness theme plugin bundle (Client UI + no-op Host seat) |
 | Style | Dark only, static, OLED-first, original pixel art |
@@ -83,7 +85,7 @@ Pinning the full 40-character commit makes the installation reproducible, but Gi
 
 ### From a release
 
-Download `dsh-abyssal-whale-1.6.0.tgz` from [Releases](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases), extract it, and point **Add plugin** at the extracted `package` folder. A local clone of this repository can be selected the same way. Tarball and local-folder installs are not updatable through the Versions section.
+Download `dsh-abyssal-whale-1.6.1.tgz` from [Releases](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases), extract it, and point **Add plugin** at the extracted `package` folder. A local clone of this repository can be selected the same way. Tarball and local-folder installs are not updatable through the Versions section.
 
 The bundle has no runtime dependencies and no build step. It is installed and enabled by DSH but remains a normal third-party theme plugin: it makes no calls to any external service.
 

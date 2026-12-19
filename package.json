@@ -1,6 +1,6 @@
 {
   "name": "dsh-abyssal-whale",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "OLED-first static pixel-art theme for DeepSeek Harness, with a hero whale, whale-tail chat backdrop, composer halo and Free Search palette",
   "type": "module",
   "license": "MIT",
@@ -37,6 +37,7 @@
     "art/hero.webp",
     "art/hero-wide.webp",
     "art/seabed.webp",
+    "assets/cover.webp",
     "docs",
     "scripts",
     "tests",
