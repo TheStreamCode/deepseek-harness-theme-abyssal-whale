@@ -12,7 +12,7 @@ const EXTRA_TOKENS = [
   '--shiki-foreground', '--shiki-background', '--shiki-token-constant', '--shiki-token-string',
   '--shiki-token-comment', '--shiki-token-keyword', '--shiki-token-parameter', '--shiki-token-function',
   '--shiki-token-string-expression', '--shiki-token-punctuation', '--shiki-token-link',
-  '--dsw-focus-ring-color',
+  '--dsw-focus-ring-color', '--dsw-menu-surface-fill',
 ];
 
 function element(type, props, ...children) {
@@ -252,7 +252,10 @@ test('the stylesheet is present locally and contains no motion or network primit
   assert.match(style.textContent, /\.dsh-aw-chat-scene\b/);
   assert.match(style.textContent, /\.dsh-aw-seabed\b/);
   assert.match(style.textContent, /\[data-chat-flow\]/);
-  assert.match(style.textContent, /\[data-conversation-content\]:has\(\.dsh-aw-chat-scene\) \[data-composer-seat\]\[data-conversation-region="composer"\] \{\s*background: transparent;\s*\}/, 'the active Chat backdrop removes the composer-seat bottom fade');
+  const chatBackdrop = '[data-conversation-content]:not([data-conversation-variant="embedded"]):has(.dsh-aw-chat-scene):has([data-chat-flow])';
+  assert.ok(style.textContent.includes(`${chatBackdrop} [data-conversation-scroll] {`), 'only the active standalone Chat backdrop promotes its scroll box');
+  assert.ok(style.textContent.includes(`${chatBackdrop} [data-composer-seat][data-conversation-region="composer"] {\n  background: transparent;\n}`), 'the active Chat backdrop removes the composer-seat bottom fade');
+  assert.match(style.textContent, /\[data-conversation-content\]:not\(\[data-conversation-variant="embedded"\]\):has\(\[data-chat-flow\]\) \.dsh-aw-chat-scene \{\s*display: block;\s*\}/, 'the backdrop only displays for a non-embedded Chat flow');
   assert.doesNotMatch(style.textContent, /@keyframes|\banimation\b|\btransition\b/);
   assert.doesNotMatch(style.textContent, /url\(|@import/);
   const heightAt = style.textContent.indexOf('@media (max-height: 760px)');
@@ -279,6 +282,19 @@ test('the stylesheet is present locally and contains no motion or network primit
   assert.doesNotMatch(CLIENT, /setInterval|setTimeout|requestAnimationFrame|WebSocket|XMLHttpRequest|fetch\(/);
   assert.doesNotMatch(CLIENT, /from ['"]@deepseek-ai\//);
   assert.doesNotMatch(CLIENT, /<script|<image/);
+});
+
+test('chat-only composer overrides do not leak into embedded conversations or non-chat views', () => {
+  const { state } = run();
+  const css = state.styleElements[0].textContent;
+  // Embedded conversations and non-chat views still render the frame and its
+  // hidden `.dsh-aw-chat-scene`. Matching on that element alone would remove
+  // the host's composer-seat fade in those surfaces even though the artwork is
+  // display:none there. The shared gate requires both a real chat flow and a
+  // non-embedded conversation.
+  assert.doesNotMatch(css, /\[data-conversation-content\]:has\(\.dsh-aw-chat-scene\) (?:\[data-conversation-scroll\]|\[data-composer-seat\])/);
+  assert.match(css, /\[data-conversation-content\]:not\(\[data-conversation-variant="embedded"\]\):has\(\[data-chat-flow\]\) \.dsh-aw-chat-scene \{\s*display: block;/);
+  assert.match(css, /\[data-conversation-content\]\[data-conversation-variant="embedded"\] \.dsh-aw-chat-scene \{\s*display: none;/);
 });
 
 test('the composer glow covers standalone hero and chat views and respects accessibility preferences', () => {
@@ -336,6 +352,21 @@ test('disposal removes the styles, palette layer and slot contributions', () => 
   assert.equal(state.effects.length, 2);
 });
 
+test('reapplying after disposal leaves exactly one active style, palette layer and slot pair', () => {
+  const app = run('light');
+  for (const effect of app.state.effects) effect.dispose();
+  for (const injection of app.state.injections) injection.dispose();
+  for (const dispose of app.state.onDisposers) dispose();
+  app.plugin.apply(app.ctx);
+
+  const activeStyles = app.state.styleElements.filter(style => !style.removed);
+  assert.equal(activeStyles.length, 1, 'one live stylesheet after reload');
+  assert.equal(activeStyles[0].id, 'dsh-abyssal-whale-style');
+  assert.equal(app.state.tokenCalls.filter(call => !call.disposed).length, 1, 'one live palette layer');
+  assert.equal(app.state.listeners.get('theme/change').length, 1, 'one live theme listener');
+  assert.equal(app.state.registrations.filter(entry => !entry.disposed).length, 2, 'one live frame and brand mark');
+});
+
 test('large surfaces are true black or very low luminance', () => {
   const { state } = run();
   const tokens = state.tokenCalls[0].tokens;
@@ -351,8 +382,8 @@ test('large surfaces are true black or very low luminance', () => {
 test('primary semantic colour pairs meet WCAG AA contrast', () => {
   const { state } = run();
   const tokens = Object.fromEntries(Object.entries(state.tokenCalls[0].tokens).map(([name, pair]) => [name, pair.dark]));
-  const bgs = ['--dsw-alias-bg-base', '--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-bg-overlay', '--dsw-specific-bubble', '--dsw-specific-input-major'];
-  const text = ['--dsw-alias-label-primary', '--dsw-alias-label-secondary', '--dsw-alias-label-tertiary', '--dsw-alias-link'];
+  const bgs = ['--dsw-alias-bg-base', '--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-bg-layer-3', '--dsw-alias-bg-overlay', '--dsw-specific-bubble', '--dsw-specific-input-major'];
+  const text = ['--dsw-alias-label-primary', '--dsw-alias-label-secondary', '--dsw-alias-label-tertiary', '--dsw-alias-label-dimmed', '--dsw-alias-link'];
   for (const bg of bgs) {
     for (const fg of text) {
       const ratio = contrast(tokens[fg], tokens[bg]);

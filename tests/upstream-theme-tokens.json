@@ -1,5 +1,5 @@
 {
-  "dshVersion": "0.3.0-rc.2",
+  "dshVersion": "0.3.0-rc.4",
   "source": "installed @deepseek-ai/dsh-client-ui-theme src/styles/*.css: every declared --dsw-alias-* and --dsw-specific-* token",
   "tokens": [
     "--dsw-alias-appearance-selected-border",

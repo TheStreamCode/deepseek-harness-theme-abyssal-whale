@@ -6,7 +6,7 @@ window.__ModuleLoader__.load({
     const SOURCE = 'dsh-abyssal-whale';
     const STYLE_ID = 'dsh-abyssal-whale-style';
 
-    // Public DSH colour tokens, versioned against 0.3.0-rc.2. The light half
+    // Public DSH colour tokens, versioned against 0.3.0-rc.4. The light half
     // intentionally mirrors the dark palette: the theme enforces dark while
     // active, so an intermediate host write can never flash a light surface.
     const TOKENS = {
@@ -106,7 +106,7 @@ window.__ModuleLoader__.load({
       '--dsw-alias-label-caption': '#7f96b1',
       '--dsw-alias-label-deep-diving': '#7eaaf4',
       '--dsw-alias-label-deep-diving-shimmer': '#b3d2ff',
-      '--dsw-alias-label-dimmed': '#50657d',
+      '--dsw-alias-label-dimmed': '#768ea8',
       '--dsw-alias-label-on-color': '#ffffff',
       '--dsw-alias-label-primary-bluish': '#dfeaff',
       '--dsw-alias-label-primary-dimmed': '#d4e4f7',
@@ -260,16 +260,16 @@ window.__ModuleLoader__.load({
   pointer-events: none;
   user-select: none;
 }
-[data-conversation-content]:has([data-chat-flow]) .dsh-aw-chat-scene {
+[data-conversation-content]:not([data-conversation-variant="embedded"]):has([data-chat-flow]) .dsh-aw-chat-scene {
   display: block;
 }
 [data-conversation-content][data-conversation-variant="embedded"] .dsh-aw-chat-scene {
   display: none;
 }
-[data-conversation-content]:has(.dsh-aw-chat-scene) [data-conversation-scroll] {
+[data-conversation-content]:not([data-conversation-variant="embedded"]):has(.dsh-aw-chat-scene):has([data-chat-flow]) [data-conversation-scroll] {
   position: relative;
 }
-[data-conversation-content]:has(.dsh-aw-chat-scene) [data-composer-seat][data-conversation-region="composer"] {
+[data-conversation-content]:not([data-conversation-variant="embedded"]):has(.dsh-aw-chat-scene):has([data-chat-flow]) [data-composer-seat][data-conversation-region="composer"] {
   background: transparent;
 }
 /* Quiet blue light around the input follows the artwork in standalone conversations. */

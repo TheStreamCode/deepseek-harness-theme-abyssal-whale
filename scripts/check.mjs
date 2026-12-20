@@ -11,7 +11,7 @@ assert.equal(pkg.name, 'dsh-abyssal-whale');
 assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
 assert.equal(pkg.type, 'module');
 assert.equal(pkg.license, 'MIT');
-assert.equal(pkg.engines?.dsh, '^0.3.0-rc.2');
+assert.equal(pkg.engines?.dsh, '^0.3.0-rc.4');
 assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml');
 assert.equal(pkg.dsh?.client?.platform, 'web');
 assert.equal(pkg.dsh?.client?.immediately, true);
