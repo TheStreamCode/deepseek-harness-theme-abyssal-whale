@@ -295,18 +295,44 @@ test('chat-only composer overrides do not leak into embedded conversations or no
   assert.doesNotMatch(css, /\[data-conversation-content\]:has\(\.dsh-aw-chat-scene\) (?:\[data-conversation-scroll\]|\[data-composer-seat\])/);
   assert.match(css, /\[data-conversation-content\]:not\(\[data-conversation-variant="embedded"\]\):has\(\[data-chat-flow\]\) \.dsh-aw-chat-scene \{\s*display: block;/);
   assert.match(css, /\[data-conversation-content\]\[data-conversation-variant="embedded"\] \.dsh-aw-chat-scene \{\s*display: none;/);
+  assert.doesNotMatch(
+    css,
+    /\[data-conversation-content\]:not\(\[data-conversation-variant="embedded"\]\):has\(\.dsh-aw-frame\) \[data-composer-card\]/,
+    'the frame alone never gates the composer glow',
+  );
+
+  // The same leak class applied to the composer glow: a standalone
+  // trajectory/review body mounts the frame and the composer card but has no
+  // `[data-chat-flow]`, so the chat scene stays `display: none` and the halo
+  // would float over a plain black surface. Every glow selector must therefore
+  // opt into the hero phase (where the whale artwork is rendered) or a live
+  // Chat flow, and still exclude embedded conversations.
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const glowRules = [...withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .map(([, selector, body]) => ({ selector: selector.trim(), body }))
+    .filter(rule => rule.selector.includes('[data-composer-card]'));
+  assert.equal(glowRules.length, 8, 'base, focus, hover, focus-visible and three accessibility glow rules');
+  for (const { selector } of glowRules) {
+    for (const part of selector.split(',')) {
+      const single = part.trim();
+      assert.match(single, /\[data-content-phase="hero"\]|:has\(\[data-chat-flow\]\)/, `${single} requires the hero phase or a live Chat flow`);
+      assert.match(single, /:not\(\[data-conversation-variant="embedded"\]\)/, `${single} excludes embedded conversations`);
+    }
+  }
 });
 
-test('the composer glow covers standalone hero and chat views and respects accessibility preferences', () => {
+test('the composer glow covers the home hero and the active Chat and respects accessibility preferences', () => {
   const { state } = run();
   const css = state.styleElements[0].textContent;
-  const glow = '[data-conversation-content]:not([data-conversation-variant="embedded"]):has(.dsh-aw-frame) [data-composer-card]';
+  const hero = '[data-conversation-content]:not([data-conversation-variant="embedded"])[data-content-phase="hero"]:has(.dsh-aw-frame) [data-composer-card]';
+  const chat = '[data-conversation-content]:not([data-conversation-variant="embedded"]):has(.dsh-aw-frame):has([data-chat-flow]) [data-composer-card]';
+  const glow = suffix => `${hero}${suffix},\n${chat}${suffix}`;
 
-  assert.ok(css.includes(`${glow} {`), 'the glow base covers standalone hero and chat views');
-  assert.ok(css.includes(`${glow}::before {`), 'the glow is painted by a dedicated pseudo-element');
-  assert.ok(css.includes(`${glow}:focus-within::before {`), 'the halo brightens while the composer is focused');
-  assert.ok(css.includes(`${glow} button:focus-visible {`), 'composer controls get a visible focus ring');
-  assert.ok(css.includes(`${glow} button:hover:not(:disabled) {`), 'composer controls brighten on hover');
+  assert.ok(css.includes(`${glow('')} {`), 'the glow base covers the hero phase and a live Chat flow');
+  assert.ok(css.includes(`${glow('::before')} {`), 'the glow is painted by a dedicated pseudo-element');
+  assert.ok(css.includes(`${glow(':focus-within::before')} {`), 'the halo brightens while the composer is focused');
+  assert.ok(css.includes(`${glow(' button:focus-visible')} {`), 'composer controls get a visible focus ring');
+  assert.ok(css.includes(`${glow(' button:hover:not(:disabled)')} {`), 'composer controls brighten on hover');
   assert.match(css, /\[data-composer-input\] \{\s*caret-color: #82b6ff;\s*\}/);
   assert.match(css, /::selection \{\s*background: rgba\(77, 107, 254, 0\.40\);\s*color: #f2f7ff;\s*\}/);
 
@@ -315,9 +341,10 @@ test('the composer glow covers standalone hero and chat views and respects acces
   assert.ok(reducedAt >= 0 && contrastAt > reducedAt, 'accessibility fallbacks follow the layout rules');
   const reducedBlock = css.slice(reducedAt, contrastAt);
   const contrastBlock = css.slice(contrastAt);
-  assert.ok(reducedBlock.includes(`${glow}::before {`), 'reduced transparency hides the halo');
+  assert.ok(reducedBlock.includes(glow('::before')), 'reduced transparency hides the halo');
   assert.match(contrastBlock, /outline: 1px solid rgba\(140, 184, 255, 0\.72\)/);
-  assert.ok(contrastBlock.includes(`${glow}::before {`), 'increased contrast replaces the halo with a solid edge');
+  assert.ok(contrastBlock.includes(glow('::before')), 'increased contrast replaces the halo with a solid edge');
+  assert.ok(contrastBlock.includes(glow('')), 'the contrast outline follows the same hero and Chat scopes');
 
   const compactAt = css.indexOf('@container (max-width: 920px)');
   const narrowAt = css.indexOf('@container (max-width: 520px)');

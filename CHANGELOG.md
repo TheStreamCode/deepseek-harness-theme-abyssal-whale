@@ -7,12 +7,13 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 
 - Scoped the composer-seat fade removal and scroll-box positioning to standalone Chat views that actually show the seabed. Embedded conversations and non-chat conversation views again keep DSH's stock composer-seat gradient.
+- Scoped the composer glow to the home hero phase and to Chat views with a live chat flow. Standalone trajectory/review views and the transient settling phase no longer show a halo or theme elevation tint around a composer with no artwork behind it. Reduced-transparency and increased-contrast fallbacks follow the same scopes.
 - Raised `--dsw-alias-label-dimmed` from `#50657d` to `#768ea8` so input placeholders that DSH 0.3.0-rc.4 colors with that token meet WCAG AA on the theme's main surfaces. It remains the dimmest label token.
 
 ### Changed
 
 - Compatibility audited against DSH `0.3.0-rc.4`; `engines.dsh` is now `^0.3.0-rc.4`. The token snapshot was relabelled for rc.4 with no token additions or removals.
-- Added regression tests for chat-only scoping, theme reapply after disposal and `label-dimmed` contrast.
+- Added regression tests for chat-only scoping (including every composer glow selector), theme reapply after disposal and `label-dimmed` contrast.
 
 ## [1.6.1] - 2026-12-19
 

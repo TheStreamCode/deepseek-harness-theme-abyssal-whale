@@ -59,6 +59,8 @@ The rows in the status table above document earlier reviews. This section record
 
 The home and chat previews are there to show the visual direction, not as live captures of a user's profile. The 1.6.0 live review used the locally installed preview build.
 
+The 1.6.0 halo rule matched any standalone conversation body containing the frame. The rc.4 audit below narrows it to the hero phase and a live Chat flow.
+
 ## DSH 0.3.0-rc.4 compatibility audit (2026-12-20)
 
 - **Theme:** Abyssal Whale 1.6.1 working tree (unreleased QA changes)
@@ -80,8 +82,9 @@ The home and chat previews are there to show the visual direction, not as live c
 ### Fixed in the working tree
 
 - The composer-seat fade removal and scroll-box `position: relative` rule matched any conversation body containing the frame's chat scene, including embedded conversations and non-chat views where the scene is `display: none`. Both rules now also require a live `[data-chat-flow]` and a non-embedded conversation. An isolated Chromium fixture reproduced the host gradient disappearing in the embedded and non-chat variants before the fix and retained it afterwards; the active Chat variant still removes the fade.
+- The composer glow had the same leak: its elevation tint, halo, focus brightening, hover filter and focus-visible ring selected `[data-composer-card]` under any standalone body containing the frame. `ConversationContent` mounts `data-composer-seat` and the InputBar in every phase, so a standalone trajectory/review view (`data-content-phase="active"`, no `[data-chat-flow]`) lit the halo around a composer sitting on plain black while the chat scene stayed `display: none`. The glow now requires either `[data-content-phase="hero"]`, where the whale hero artwork is actually rendered, or a live `[data-chat-flow]` for the transcript composer; embedded conversations stay excluded. The `prefers-reduced-transparency` and `prefers-contrast` fallbacks use the same scopes. The isolated Chromium fixture measured a generated halo (`content: ""`, opacity 0.74, 0.88 with focus) on the hero and active Chat only; the active non-chat, `settling` and embedded bodies had no halo and no theme elevation tint, and the increased-contrast 1 px outline applied only to the hero and active Chat composers. Keyboard `:focus-visible` still paints the 2 px ring and pointer hover still applies `brightness(1.08)` to composer buttons.
 - `--dsw-alias-label-dimmed` was raised from `#50657d` (2.66 to 3.50:1 on the main surfaces) to `#768ea8` (4.72 to 6.20:1) while remaining the dimmest label role.
-- Regression coverage now asserts the chat-only selector gate, exactly one live style/palette/slot registration after dispose and reapply, and `label-dimmed` contrast.
+- Regression coverage now asserts the chat-only selector gates (including every `[data-composer-card]` glow rule), exactly one live style/palette/slot registration after dispose and reapply, and `label-dimmed` contrast.
 
 ### Live UI evidence still needed
 
@@ -89,8 +92,8 @@ These rc.4 scenarios were not re-captured and must be checked by the live review
 
 1. Blank standalone home: one whale scene, moon, brand mark and plugin icon; no stock whale animation or seabed; no overflow at wide, 16:9 and very tall windows.
 2. Active Chat at a full pane, a split/narrow pane (920 px and 520 px container thresholds) and the 3440 × 1440 ultrawide reference: seabed visible only here, transcript readable, composer opaque and bottom fade still removed.
-3. Embedded conversation (subagent sidebar chat and experimental review chat) and a non-chat conversation view (trajectory): no seabed, stock composer-seat fade restored, no glow on the embedded composer, no horizontal overflow.
-4. Composer in hero and chat: halo at rest and on focus, `:focus-visible` ring on composer buttons, hover brightening, cobalt caret and selection readability.
+3. Embedded conversation (subagent sidebar chat and experimental review chat) and a non-chat conversation view (trajectory): no seabed, stock composer-seat fade restored, no composer glow or elevation tint, no horizontal overflow.
+4. Composer in the home hero and active Chat: halo at rest and on focus, `:focus-visible` ring on composer buttons, hover brightening, cobalt caret and selection readability. A settling blank session shows neither the halo nor the artwork.
 5. Emulated `prefers-reduced-transparency: reduce` (seabed and halo hidden; composer-seat gradient intact) and `prefers-contrast: more` (halo hidden, 1 px composer outline, seabed at 0.45).
 6. Appearance switched to Light or System while enabled (returns to and persists Dark); disabling the bundle immediately removes styles and tokens while leaving Dark selected; re-enabling restores exactly one layer.
 7. Slots and HMR after an enable/disable cycle: exactly one whale scene and brand mark, no duplicate style element, no console error.
