@@ -24,7 +24,7 @@ Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no n
 | Distribution | npm (`dsh-abyssal-whale`), with GitHub and tarball fallbacks |
 | Type | DeepSeek Harness theme plugin bundle (Client UI + no-op Host seat) |
 | Style | Dark only, static, OLED-first, original pixel art |
-| Verified with | DSH `0.3.0-rc.2` Desktop on Windows 11 |
+| Compatibility audited | DSH `0.3.0-rc.4` Desktop on Windows 11 (static contract audit; live visual review pending) |
 | Optional UI bridge | Free Search plugin `1.2.2` settings page |
 | Runtime dependencies | None |
 | Network calls | None |
@@ -47,10 +47,10 @@ The stock click-triggered home whale is replaced by the theme's static scene whi
 
 ## Requirements and compatibility
 
-- DeepSeek Harness `0.3.0-rc.2`, the running version this release was built and verified against.
-- The package declares `engines.dsh: "^0.3.0-rc.2"`.
-- Optional compatibility bridge: Free Search plugin `1.2.2` in the same profile. It targets that version's namespaced classes and changes only colors. If Free Search changes its markup, the bridge may need an update; without Free Search the rest of the theme works unchanged.
-- Verified on DSH Desktop on Windows 11. Other hosts and platforms have not been verified.
+- DeepSeek Harness `0.3.0-rc.4` Desktop on Windows 11 is the compatibility target. The manifest, installed client services, slots, token set and CSS hooks were audited against the packaged 0.3.0-rc.4 sources; the live visual review for this release is tracked in [`docs/visual-qa.md`](docs/visual-qa.md).
+- The package declares `engines.dsh: "^0.3.0-rc.4"`.
+- Optional compatibility bridge: Free Search plugin `1.2.2`. Its published package was checked against the bridge: every rule that sets a literal color has a matching bridge selector. It targets that version's namespaced classes and changes only colors. If Free Search changes its markup, the bridge may need an update; without Free Search the rest of the theme works unchanged.
+- Earlier visual reviews used DSH `0.3.0-rc.2` Desktop on Windows 11. Other hosts and platforms have not been verified.
 - Ultrawide layouts use pane container queries for wide landscape panes as described in [`docs/ultrawide.md`](docs/ultrawide.md); other pane shapes keep the original composition.
 
 ## Install
@@ -116,7 +116,7 @@ The queries use the actual scene box, so sidebar width, split panes and display 
 | DeepSeek-inspired cobalt, links, cyan highlight | `#4d6bfe`, `#78b7ff`, `#6ee7e3` |
 | Success, warning, error, done | `#56d9a0`, `#efc46b`, `#ff7e8c`, `#b9a2ff` |
 
-Large surfaces are true black or very low luminance. Bright pixels are reserved for text, state indicators and the small parts of the illustration that earn them. Main semantic text/background and syntax pairs are checked against WCAG AA in the test suite. The host's intentionally low-contrast `label-dimmed` token is reserved for disabled content and is kept dim.
+Large surfaces are true black or very low luminance. Bright pixels are reserved for text, state indicators and the small parts of the illustration that earn them. Main semantic text/background, syntax and `label-dimmed` pairs are checked against WCAG AA in the test suite. In DSH 0.3.0-rc.4 the host also uses `label-dimmed` for input placeholders, so the token is the dimmest label role while still meeting 4.5:1 on the main surfaces.
 
 ## Design notes
 
@@ -135,7 +135,7 @@ node scripts/check.mjs
 node --test
 ```
 
-`npm run validate` runs both. The tests load the real `client.js` through a small harness of the DSH module-loader contract and cover registration, theme enforcement, the static artwork, chat-art container rules, the Free Search palette bridge, cleanup, token coverage, contrast and manifest constraints. CI runs the same checks on every push and pull request.
+`npm run validate` runs both. The tests load the real `client.js` through a small harness of the DSH module-loader contract and cover registration, theme enforcement, the static artwork, chat-art container rules, embedded and non-chat view scoping, the Free Search palette bridge, cleanup and reapply, token coverage, contrast and manifest constraints. CI runs the same checks on every push and pull request.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution scope and checks, [docs/visual-qa.md](docs/visual-qa.md) for the visual review checklist, and [CHANGELOG.md](CHANGELOG.md) for release history.
 

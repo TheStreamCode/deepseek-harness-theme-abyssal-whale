@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Scoped the composer-seat fade removal and scroll-box positioning to standalone Chat views that actually show the seabed. Embedded conversations and non-chat conversation views again keep DSH's stock composer-seat gradient.
+- Raised `--dsw-alias-label-dimmed` from `#50657d` to `#768ea8` so input placeholders that DSH 0.3.0-rc.4 colors with that token meet WCAG AA on the theme's main surfaces. It remains the dimmest label token.
+
+### Changed
+
+- Compatibility audited against DSH `0.3.0-rc.4`; `engines.dsh` is now `^0.3.0-rc.4`. The token snapshot was relabelled for rc.4 with no token additions or removals.
+- Added regression tests for chat-only scoping, theme reapply after disposal and `label-dimmed` contrast.
+
 ## [1.6.1] - 2026-12-19
 
 ### Added
@@ -97,7 +109,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Original static whale scene on the blank home, matching hero mark and transparent plugin icon, embedded in the bundle with no runtime requests.
 - Node test suite, manifest and asset checks, GitHub Actions CI, screenshots and installation documentation.
 
-[Unreleased]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/compare/v1.6.1...HEAD
 [1.6.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.6.0
 [1.5.1]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.5.1
 [1.5.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.5.0

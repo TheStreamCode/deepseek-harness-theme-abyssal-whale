@@ -59,6 +59,45 @@ The rows in the status table above document earlier reviews. This section record
 
 The home and chat previews are there to show the visual direction, not as live captures of a user's profile. The 1.6.0 live review used the locally installed preview build.
 
+## DSH 0.3.0-rc.4 compatibility audit (2026-12-20)
+
+- **Theme:** Abyssal Whale 1.6.1 working tree (unreleased QA changes)
+- **Host:** DeepSeek Harness `0.3.0-rc.4` Desktop, packaged `app.asar`, Windows 11
+- **Method:** read-only contract inspection (`cordis_inspect`) and installed package source; an isolated headless Chromium fixture for CSS cascade checks. No profile files were changed.
+- **Status:** static contract audit complete; live UI capture has not been repeated for rc.4.
+
+### Verified against installed 0.3.0-rc.4
+
+- `Runtime.getVersion` returns `0.3.0-rc.4` and the installed `@deepseek-ai/dsh` manifest names the same version. The package engine range `^0.3.0-rc.4` accepts it.
+- `Theme.listTokens` lists 176 names. All 163 `--dsw-alias-*` / `--dsw-specific-*` names in `tests/upstream-theme-tokens.json` plus the 12 Shiki/focus tokens and `--dsw-menu-surface-fill` are overridden by the palette layer. No token was added or removed from the rc.2 snapshot.
+- `Slots.listSubTree` for `conversation.hero.frame` shows the plugin's `pixel-whale` occupant at priority -1 as active and the shipped occupant at priority 0 as inactive. `conversation.hero.brand.mark` has one live occupant at priority 0; the shipped fish is a slot fallback, not a competing registration.
+- The `theme` service contract used by the plugin (`getTheme().preference`, `setTheme('dark')`, `overrideTokens(source, { light, dark })`, `theme/change`) matches 0.3.0-rc.4. The theme manifest's `dsh.client` fields and injected package names resolve to installed 0.3.0-rc.4 packages.
+- The rc.4 sources of `dsh-client-ui-theme`, `dsh-client-ui-conversation`, `dsh-client-ui-chat`, `dsh-client-ui-slots`, `dsh-client-ui-renderer` and `dsh-client-modules` were compared with the published rc.2 packages: `src/` is byte-identical apart from removed `.d.ts` files and `package.json` version metadata. The DOM hooks the theme uses (`data-conversation-content`, `data-conversation-variant`, `data-chat-flow`, `data-conversation-scroll`, `data-composer-seat`, `data-conversation-region="composer"`, `data-composer-card`, `data-composer-input`) still exist in rc.4.
+- The optional Free Search `1.2.2` tarball from npm was checked without installing it: every Free Search rule that sets a literal color has a matching bridge selector, and the bridge restates only color, background, border-color and box-shadow declarations. It is not installed in the reviewed profile.
+- The host uses `--dsw-alias-label-dimmed` for input placeholders (sidebar Files search/add-rule fields and the experimental review composer), not only for disabled content. The token now meets 4.5:1 on the theme's main surfaces.
+- The isolated Chromium fixture re-measured the container boundaries: the hero switches at 1269.3 px (base width 1039.8 px at 1268 px), the seabed switches at 1867.3 px, the compact rules apply at 832 px (width 100%, bottom 150 px, opacity 0.48) and 520 px (bottom 148 px, opacity 0.42), and 16:9 / 32:9 panes keep the centered 1320 px hero and 1680 px seabed cap. The results match [`ultrawide.md`](ultrawide.md).
+
+### Fixed in the working tree
+
+- The composer-seat fade removal and scroll-box `position: relative` rule matched any conversation body containing the frame's chat scene, including embedded conversations and non-chat views where the scene is `display: none`. Both rules now also require a live `[data-chat-flow]` and a non-embedded conversation. An isolated Chromium fixture reproduced the host gradient disappearing in the embedded and non-chat variants before the fix and retained it afterwards; the active Chat variant still removes the fade.
+- `--dsw-alias-label-dimmed` was raised from `#50657d` (2.66 to 3.50:1 on the main surfaces) to `#768ea8` (4.72 to 6.20:1) while remaining the dimmest label role.
+- Regression coverage now asserts the chat-only selector gate, exactly one live style/palette/slot registration after dispose and reapply, and `label-dimmed` contrast.
+
+### Live UI evidence still needed
+
+These rc.4 scenarios were not re-captured and must be checked by the live reviewer:
+
+1. Blank standalone home: one whale scene, moon, brand mark and plugin icon; no stock whale animation or seabed; no overflow at wide, 16:9 and very tall windows.
+2. Active Chat at a full pane, a split/narrow pane (920 px and 520 px container thresholds) and the 3440 × 1440 ultrawide reference: seabed visible only here, transcript readable, composer opaque and bottom fade still removed.
+3. Embedded conversation (subagent sidebar chat and experimental review chat) and a non-chat conversation view (trajectory): no seabed, stock composer-seat fade restored, no glow on the embedded composer, no horizontal overflow.
+4. Composer in hero and chat: halo at rest and on focus, `:focus-visible` ring on composer buttons, hover brightening, cobalt caret and selection readability.
+5. Emulated `prefers-reduced-transparency: reduce` (seabed and halo hidden; composer-seat gradient intact) and `prefers-contrast: more` (halo hidden, 1 px composer outline, seabed at 0.45).
+6. Appearance switched to Light or System while enabled (returns to and persists Dark); disabling the bundle immediately removes styles and tokens while leaving Dark selected; re-enabling restores exactly one layer.
+7. Slots and HMR after an enable/disable cycle: exactly one whale scene and brand mark, no duplicate style element, no console error.
+8. Plugins list/detail metadata, preview images and icon; code blocks, diffs, JSON tree, charts, settings, onboarding, tooltips, dialogs and Free Search 1.2.2 surfaces (if installed).
+
+Existing rows above remain records of the earlier rc.2 reviews; they do not establish rc.4 visual results.
+
 ## Ultrawide review (3440 × 1440)
 
 - **Date:** 2026-12-16
