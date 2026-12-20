@@ -25,14 +25,14 @@ Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no n
 | Type | DeepSeek Harness theme plugin bundle (Client UI + no-op Host seat) |
 | Style | Static pixel art, Light and Dark, follows the DSH Appearance setting |
 | Dark scheme | True black `#000000`, OLED-first, cobalt glow |
-| Light scheme | Warm paper surfaces, no pure white, ink instead of glow |
+| Light scheme | Warm paper surfaces, sea-glass ink, no pure white, no glow |
 | Compatibility audited | DSH `0.3.0-rc.4` Desktop on Windows 11 (static contract audit; live visual review pending) |
 | Runtime dependencies | None |
 | Network calls | None |
 
 ## What it changes
 
-- **Two complete palettes for the public DSH token contract.** Every overridden token carries a light and a dark value, so Light, Dark and System all work and the bundle never writes your preference. The dark half is the original true-black palette; the light half is a warm paper palette with ink text, cobalt accents and lowered highlights.
+- **Two complete palettes for the public DSH token contract.** Every overridden token carries a light and a dark value, so Light, Dark and System all work and the bundle never writes your preference. The dark half is the original true-black palette; the light half is a warm paper palette with sea-glass teal ink, sand highlights and no glow.
 - **Light is designed for a screen, not for a printout.** Surfaces stay below full-white luminance (`#f6f1e8` base, `#fbf7ef` raised, `#fffdf9` at most), every surface is warm rather than neutral grey, and light chrome uses ink and low-alpha cobalt instead of glow, so large areas never glare on an OLED panel in a dark room.
 - A complete semantic palette in both schemes for DSH: text, borders, buttons, inputs, sidebar, onboarding, settings cards, menus, bubbles, code, diffs, JSON tree, charts, tooltips, scrollbars, focus ring, Shiki syntax colors and the sidebar glass tokens used on macOS.
 - An original pixel-art whale, star field and pixel moon on the blank home, with a matching compact whale mark before the headline and a matching plugin icon. The light scheme ships its own derivations of the same artwork instead of inverting the dark one with filters at runtime.
@@ -131,16 +131,16 @@ Light: warm paper, ink text and low-glare highlights. No surface reaches `#fffff
 | --- | --- |
 | Base, raised surfaces, sidebar | `#f6f1e8`, `#fbf7ef`/`#fdfaf4`/`#fffdf9`, `#f0e9da` |
 | Inset fields and code | `#efe8da`, `#f4eee2` |
-| Primary, secondary, tertiary, dimmed text | `#1e2b3a`, `#44536a`, `#55647a`, `#54636f` |
-| Cobalt accent, links, highlights | `#3b5bdb`, `#2456b8`, `#2f55cc` |
-| Success, warning, error, done | `#1b7a4e`, `#8a5a12`, `#a72a3b`, `#6b4fc8` |
+| Primary, secondary, tertiary, dimmed text | `#1d2b30`, `#44536a`, `#55647a`, `#54636f` |
+| Sea-glass accent, links, deep accents | `#2f6f72`, `#24565a`, `#1f5a5e` |
+| Success, warning (sand/gold), error, done | `#1b7a4e`, `#8a5a12`, `#a72a3b`, `#6b4fc8` |
 
 Main semantic text/background, syntax and `label-dimmed` pairs are checked against WCAG AA in both schemes by the test suite. In DSH 0.3.0-rc.4 the host also uses `label-dimmed` for input placeholders, so the token is the dimmest label role in each palette while still meeting 4.5:1 on the main surfaces.
 
 ## Design notes
 
 - The whale, moon, stars, emblem and chat artwork are generated for this theme by its maintainer using AI image tools, then cropped, resized, alpha-processed and embedded. See [`docs/artwork.md`](docs/artwork.md) for provenance and licensing. No DeepSeek logo file, opencode asset or third-party image is bundled.
-- The light artwork is derived from the dark artwork by [`scripts/light-art.py`](scripts/light-art.py), a deterministic Pillow transform: it inverts the scene into a warm paper field, keeps the subject's cobalt hue as ink, warms the moon and rim highlights, and keeps the chat layer and emblem as ink with their alpha intact. The result is a paper print of the same scene rather than a runtime filter, so the light scheme ships real pixels and applies no CSS filter.
+- The light hero and the light chat artwork are separate renders authored by the maintainer in ComfyUI with the MiniMax-H3-Image edit model: the dark composition is repainted as sea-glass ink on warm paper, with a sand rim light and a gold moon. [`scripts/light-art.py`](scripts/light-art.py) then derives the two assets that follow from them, deterministically: the ultrawide companion (scene centred at pane height, margins filled with the artwork's own paper colour and star sprites) and the light emblem (the committed icon re-inked through a teal-to-sand luminance ramp, alpha preserved). No CSS filter is applied at runtime.
 - The 1983 × 793 chat artwork is a second pixel-art layer with its own transparent alpha channel. Both schemes are embedded as WebP data URLs and kept in [`art/seabed.webp`](art/seabed.webp) and [`art/seabed-light.webp`](art/seabed-light.webp). The standard hero scene lives in [`art/hero.webp`](art/hero.webp) and [`art/hero-light.webp`](art/hero-light.webp); the ultrawide derivatives live in `art/hero-wide*.webp` and are used only by the ultrawide new-session source. The hero mark and plugin icon use the same transparent PNG data embedded in the bundle and exported as `icon.png` and `icon-light.png`. There are no external image requests, fonts, scripts or filters.
 - Both artwork sets are injected into the bundle by [`scripts/embed-art.mjs`](scripts/embed-art.mjs); `scripts/check.mjs` fails when an embedded payload stops matching its file.
 - The compatibility layer is universal by construction: it publishes the palette and sets only host defaults. The 1.7.x releases shipped a scoped bridge for the Free Search settings page; that bridge is gone, because plugin CSS that hardcodes colors cannot be recolored generically and a per-plugin bridge ages with every upstream release.

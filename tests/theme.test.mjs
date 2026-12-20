@@ -317,8 +317,8 @@ test('each scheme paints only its own artwork and chrome', () => {
   const lightBlock = css.slice(css.indexOf('body:not([data-ds-dark-theme]) {'), css.indexOf('.dsh-aw-frame {'));
   assert.match(darkBlock, /--dsh-aw-caret: #82b6ff;/);
   assert.match(darkBlock, /--dsh-aw-selection: rgba\(77, 107, 254, 0\.40\);/);
-  assert.match(lightBlock, /--dsh-aw-caret: #2f55cc;/);
-  assert.match(lightBlock, /--dsh-aw-selection: rgba\(47, 85, 204, 0\.22\);/);
+  assert.match(lightBlock, /--dsh-aw-caret: #24565a;/);
+  assert.match(lightBlock, /--dsh-aw-selection: rgba\(42, 96, 99, 0\.22\);/);
   for (const name of ['--dsh-aw-halo-edge', '--dsh-aw-halo-core', '--dsh-aw-halo-aura', '--dsh-aw-halo-inset', '--dsh-aw-ring', '--dsh-aw-caret', '--dsh-aw-selection', '--dsh-aw-selection-ink', '--dsh-aw-contrast-edge']) {
     assert.ok(darkBlock.includes(`${name}:`), `${name} has a dark value`);
     assert.ok(lightBlock.includes(`${name}:`), `${name} has a light value`);

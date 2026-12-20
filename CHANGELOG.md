@@ -6,8 +6,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- Light scheme: a complete warm-paper palette for every overridden token (base `#f6f1e8`, raised surfaces up to `#fffdf9`, ink text, deep cobalt accents, lowered highlights). No light surface reaches pure white, so large areas keep a low glare level on an OLED panel, and the whole ramp stays warm instead of drifting to neutral grey.
-- Light artwork set derived from the dark artwork by `scripts/light-art.py`: the hero, the ultrawide hero, the transparent chat layer and the emblem are printed as ink on warm paper. The derivation is deterministic and documented, so the light set can be regenerated when the dark art changes.
+- Light scheme: a complete warm-paper palette for every overridden token (base `#f6f1e8`, raised surfaces up to `#fffdf9`, sea-glass teal ink, sand highlights). No light surface reaches pure white, so large areas keep a low glare level on an OLED panel, and the whole ramp stays warm instead of drifting to neutral grey.
+- Light artwork set: the hero and the transparent chat layer are re-rendered authoring passes on the dark composition (ComfyUI, MiniMax-H3-Image edit), painted as sea-glass ink on warm paper with a sand rim light and a gold moon. `scripts/light-art.py` derives the ultrawide companion and the re-inked emblem from them, so the set stays reproducible.
 - `scripts/embed-art.mjs`, the single supported way to write the eight data URLs into `client.js`; `scripts/check.mjs` now verifies all eight embedded payloads against their files.
 - A universal compatibility layer in place of the per-plugin bridge: `accent-color`, `dialog::backdrop` and `mark` for any plugin surface, on top of a token set that is complete in both schemes.
 
@@ -15,7 +15,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - The theme follows the DSH Appearance setting. It no longer forces and persists the Dark preference, no longer reacts to `theme/change`, and no longer writes the preference at all; Light, Dark and System now resolve through the host.
 - The palette layer still uses one `overrideTokens` call, but each token now carries a real light value instead of mirroring its dark value.
-- The composer halo, caret, text selection and focus ring read scheme-scoped custom properties, so the light scheme gets an ink-cobalt edge instead of a dark-room glow. The focused caret and selection in light use `#2f55cc` and low-alpha cobalt.
+- The composer halo, caret, text selection and focus ring read scheme-scoped custom properties, so the light scheme gets a sea-glass edge instead of a dark-room glow. The focused caret and selection in light use `#24565a` and low-alpha teal.
 - The artwork switch is CSS-only: both sets stay mounted and the `body[data-ds-dark-theme]` attribute the host maintains decides which one paints, so no extra render or listener is added.
 
 ### Fixed

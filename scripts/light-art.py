@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
-"""Derive the light-scheme artwork from the committed dark artwork.
+"""Derive the two computed light assets from the authored light artwork.
 
-The dark theme is a bright subject on black; the light theme is the same
-subject printed as ink on warm paper. The transform is deterministic, so the
-light assets can be regenerated whenever the dark assets change:
+``art/hero-light.webp`` and ``art/seabed-light.webp`` are authored renders (see
+``docs/artwork.md``); they are not produced here. This script builds the pieces
+that follow from them, deterministically:
 
-    python scripts/light-art.py
+``art/hero-wide-light.webp``
+    3104 x 1380 ultrawide companion: the scene is scaled to the pane height and
+    centred, and the new side margins are filled with the artwork's own paper
+    colour plus a sample of its own star sprites, so nothing is distorted.
 
-It reads ``art/hero.webp``, ``art/hero-wide.webp``, ``art/seabed.webp`` and
-``icon.png`` and writes the ``-light`` companions next to them. Only the
-standard library and Pillow are required.
+``icon-light.png``
+    The committed emblem re-inked in the sea-glass palette: a luminance ramp
+    from deep teal ink through sea glass to a warm sand belly, with the alpha
+    channel preserved.
+
+Run it after replacing either authored file, then ``node scripts/embed-art.mjs``
+to refresh the payloads in ``client.js``. Pillow is the only requirement.
 """
 
 from __future__ import annotations
 
+import random
 import sys
 from pathlib import Path
 
@@ -21,92 +29,17 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-
-# Warm paper field and ink ramp. The paper is exactly the light palette's
-# `--dsw-alias-bg-base` (#f6f1e8), so the artwork sits on the page instead of
-# inside a visible rectangle. No pure white: the brightest pixel stays below
-# #FCF7EF, so large areas never glare on an OLED panel.
 PAPER = np.array([0xF6, 0xF1, 0xE8], float) / 255
-INK_COBALT = np.array([0x21, 0x40, 0x6B], float) / 255
-INK_WARM = np.array([0x3B, 0x33, 0x2A], float) / 255
-GOLD = np.array([0xBC, 0x86, 0x3C], float) / 255
-
-
-def luminance(rgb: np.ndarray) -> np.ndarray:
-    return 0.2126 * rgb[..., 0] + 0.7152 * rgb[..., 1] + 0.0722 * rgb[..., 2]
-
-
-def hue(rgb: np.ndarray) -> np.ndarray:
-    mx = rgb.max(axis=-1)
-    mn = rgb.min(axis=-1)
-    delta = np.maximum(mx - mn, 1e-9)
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    h = np.where(
-        mx == r,
-        ((g - b) / delta) % 6,
-        np.where(mx == g, (b - r) / delta + 2, (r - g) / delta + 4),
-    )
-    return h / 6.0
-
-
-def saturation(rgb: np.ndarray) -> np.ndarray:
-    mx = rgb.max(axis=-1)
-    mn = rgb.min(axis=-1)
-    return np.where(mx > 1e-6, (mx - mn) / np.maximum(mx, 1e-6), 0.0)
-
-
-def smoothstep(edge0: float, edge1: float, x: np.ndarray) -> np.ndarray:
-    t = np.clip((x - edge0) / (edge1 - edge0), 0, 1)
-    return t * t * (3 - 2 * t)
-
-
-def paper_field(shape: tuple[int, ...]) -> np.ndarray:
-    return np.broadcast_to(PAPER, shape[:2] + (3,)).copy()
-
-
-def blue_weight(rgb: np.ndarray) -> np.ndarray:
-    """1 for the source's cobalt family, 0 for neutral or warm pixels."""
-    return np.clip(1 - np.abs(hue(rgb) - 0.61) / 0.22, 0, 1) * np.clip(
-        saturation(rgb) * 2.0, 0, 1
-    )
-
-
-def to_paper(rgb: np.ndarray, gamma: float = 0.62) -> np.ndarray:
-    """Full-scene conversion for the opaque hero artwork."""
-    light = luminance(rgb)
-    blue = blue_weight(rgb)
-    density = np.clip((light - 0.012) / 0.988, 0, 1) ** gamma
-    ink = INK_WARM * (1 - blue[..., None]) + INK_COBALT * blue[..., None]
-    paper = paper_field(rgb.shape)
-    out = paper * (1 - density[..., None]) + ink * density[..., None]
-    # Warm the highlights so the moon and the rim light read as sunlit rather
-    # than as a hole punched in the paper.
-    glow = smoothstep(0.68, 0.99, light) * np.clip(saturation(rgb) * 2.5, 0, 1)
-    out = out * (1 - glow[..., None] * 0.4) + GOLD * (glow[..., None] * 0.4)
-    return out
-
-
-def to_ink(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
-    """Conversion for transparent artwork: every visible pixel becomes ink.
-
-    The chat layer and the emblem sit directly on the application surface, so
-    their highlights have to darken instead of glow; otherwise they would
-    disappear into the paper. Thin, faint strokes take more ink than broad
-    areas so bubbles and star dots survive the switch.
-    """
-    light = np.clip(luminance(rgb), 0, 1)
-    blue = blue_weight(rgb)
-    ink = INK_COBALT * (1 - (1 - blue[..., None]) * 0.45) + INK_WARM * (
-        (1 - blue[..., None]) * 0.45
-    )
-    prominence = np.maximum(light**0.6, 1 - np.clip(alpha, 0, 1))
-    density = (0.42 + 0.58 * prominence)[..., None]
-    paper = paper_field(rgb.shape)
-    return paper * (1 - density) + ink * density
-
-
-def load(path: Path, mode: str = "RGB") -> Image.Image:
-    return Image.open(path).convert(mode)
+WIDE_SIZE = (3104, 1380)
+ICON_RAMP = [
+    (0.00, (0x1C, 0x3B, 0x3D)),
+    (0.22, (0x2A, 0x5E, 0x61)),
+    (0.45, (0x45, 0x82, 0x84)),
+    (0.68, (0x74, 0xA8, 0xA3)),
+    (0.84, (0xA9, 0xC8, 0xBE)),
+    (0.95, (0xE4, 0xD7, 0xBC)),
+    (1.00, (0xFB, 0xEF, 0xD5)),
+]
 
 
 def save(image: Image.Image, path: Path, **kwargs) -> None:
@@ -114,50 +47,71 @@ def save(image: Image.Image, path: Path, **kwargs) -> None:
     print(f"{path.relative_to(ROOT)}  {path.stat().st_size} bytes  {image.size[0]}x{image.size[1]}")
 
 
-def derive_hero() -> None:
-    source = np.asarray(load(ROOT / "art" / "hero.webp"), float) / 255
-    out = Image.fromarray((np.clip(to_paper(source), 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
-    save(out, ROOT / "art" / "hero-light.webp", format="WEBP", quality=88, method=6)
+def star_patches(rgb: np.ndarray, size: int = 14, limit: int = 24) -> list[np.ndarray]:
+    """Small all-paper patches that contain exactly one bright star sprite."""
+    height, width = rgb.shape[:2]
+    patches: list[np.ndarray] = []
+    rng = random.Random(20261220)
+    for _ in range(4000):
+        x = rng.randrange(0, width - size)
+        y = rng.randrange(0, int(height * 0.62) - size)
+        patch = rgb[y:y + size, x:x + size]
+        bright = int((patch.mean(axis=2) > 0.86).sum())
+        chroma = float((patch[..., 2] - patch[..., 0]).max())
+        if 1 <= bright <= 12 and chroma < 0.04:
+            patches.append(patch.copy())
+            if len(patches) >= limit:
+                break
+    return patches
 
 
-def derive_hero_wide() -> None:
-    source = np.asarray(load(ROOT / "art" / "hero-wide.webp"), float) / 255
-    out = Image.fromarray((np.clip(to_paper(source), 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
-    save(out, ROOT / "art" / "hero-wide-light.webp", format="WEBP", quality=88, method=6)
+def derive_wide() -> None:
+    hero = Image.open(ROOT / "art" / "hero-light.webp").convert("RGB")
+    target_w, target_h = WIDE_SIZE
+    scaled_w = round(hero.width * target_h / hero.height)
+    scaled = hero.resize((scaled_w, target_h), Image.LANCZOS)
+    canvas = Image.new("RGB", WIDE_SIZE, tuple((PAPER * 255).round().astype(int)))
+    offset = (target_w - scaled_w) // 2
+    canvas.paste(scaled, (offset, 0))
+
+    rgb = np.asarray(canvas, float) / 255
+    patches = star_patches(np.asarray(scaled, float) / 255)
+    rng = random.Random(77)
+    for margin in (range(0, offset), range(target_w - offset, target_w)):
+        for _ in range(10):
+            patch = rng.choice(patches)
+            if rng.random() < 0.5:
+                patch = np.fliplr(patch)
+            x = rng.randrange(margin.start, margin.stop - patch.shape[1])
+            y = rng.randrange(40, int(target_h * 0.55))
+            rgb[y:y + patch.shape[0], x:x + patch.shape[1]] = patch
+
+    image = Image.fromarray((np.clip(rgb, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
+    save(image, ROOT / "art" / "hero-wide-light.webp", format="WEBP", quality=88, method=6)
 
 
-def derive_seabed() -> None:
-    rgba = np.asarray(load(ROOT / "art" / "seabed.webp", "RGBA"), float) / 255
-    rgb, alpha = rgba[..., :3], rgba[..., 3]
-    converted = np.clip(to_ink(rgb, alpha), 0, 1)
-    out = np.concatenate([converted, np.clip(alpha, 0, 1)[..., None]], axis=-1)
-    image = Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA")
-    save(image, ROOT / "art" / "seabed-light.webp", format="WEBP", quality=86, method=6)
+def ink_ramp(luminance: np.ndarray) -> np.ndarray:
+    out = np.zeros(luminance.shape[:2] + (3,))
+    for (v0, c0), (v1, c1) in zip(ICON_RAMP, ICON_RAMP[1:]):
+        mask = (luminance >= v0) & (luminance <= v1)
+        t = np.clip((luminance[mask] - v0) / (v1 - v0), 0, 1)[..., None]
+        out[mask] = np.array(c0) / 255 * (1 - t) + np.array(c1) / 255 * t
+    out[luminance < ICON_RAMP[0][0]] = np.array(ICON_RAMP[0][1]) / 255
+    out[luminance > ICON_RAMP[-1][0]] = np.array(ICON_RAMP[-1][1]) / 255
+    return out
 
 
 def derive_icon() -> None:
-    rgba = np.asarray(load(ROOT / "icon.png", "RGBA"), float) / 255
+    rgba = np.asarray(Image.open(ROOT / "icon.png").convert("RGBA"), float) / 255
     rgb, alpha = rgba[..., :3], rgba[..., 3]
-    light = np.clip(luminance(rgb), 0, 1)
-    blue = blue_weight(rgb)
-    ink = INK_COBALT * (1 - (1 - blue[..., None]) * 0.5) + INK_WARM * (
-        (1 - blue[..., None]) * 0.5
-    )
-    density = (0.66 + 0.34 * light**0.5)[..., None]
-    converted = paper_field(rgb.shape) * (1 - density) + ink * density
-    # The emblem keeps its pale belly as warm paper so it still reads as a
-    # whale rather than a solid silhouette.
-    pale = smoothstep(0.74, 0.97, light)
-    converted = converted * (1 - pale[..., None] * 0.88) + PAPER * (pale[..., None] * 0.88)
-    out = np.concatenate([converted, np.clip(alpha, 0, 1)[..., None]], axis=-1)
-    image = Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA")
+    luminance = 0.2126 * rgb[..., 0] + 0.7152 * rgb[..., 1] + 0.0722 * rgb[..., 2]
+    out = np.concatenate([ink_ramp(luminance), alpha[..., None]], axis=-1)
+    image = Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
     save(image, ROOT / "icon-light.png", format="PNG", optimize=True)
 
 
 def main() -> int:
-    derive_hero()
-    derive_hero_wide()
-    derive_seabed()
+    derive_wide()
     derive_icon()
     return 0
 
