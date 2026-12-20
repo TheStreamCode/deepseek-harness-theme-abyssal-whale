@@ -140,6 +140,18 @@ assert.equal(chatPreviewLight.readUInt32LE(4) + 8, chatPreviewLight.length, 'lig
 assert.ok(chatPreviewLight.length > 20 * 1024 && chatPreviewLight.length < 1024 * 1024, 'README light chat preview is a compact illustrative screenshot');
 assert.match(read('README.md'), /^!\[Abyssal Whale light scheme in an active chat, with sea-glass artwork under the transcript\]\(docs\/chat-preview-light\.webp\)$/m);
 assert.match(read('README.md'), /All four previews are illustrative renders with sample English content\. No personal session names or messages are shown\./);
+
+// Storefront metadata is repo-only (it is not part of the published tarball),
+// so nothing else would notice a declared image that no longer exists.
+const screenshots = JSON.parse(read('screenshots.json'));
+assert.ok(Array.isArray(screenshots) && screenshots.length >= 2, 'storefront screenshots are declared');
+for (const entry of screenshots) {
+  assert.match(entry, /^docs\/[a-z-]+\.webp$/, `storefront screenshot ${entry} uses a docs WebP path`);
+  assert.ok(existsSync(path.join(ROOT, entry)), `declared storefront screenshot ${entry} exists`);
+}
+for (const entry of ['docs/preview.webp', 'docs/preview-light.webp', 'docs/chat-preview.webp', 'docs/chat-preview-light.webp']) {
+  assert.ok(screenshots.includes(entry), `storefront screenshots declare ${entry}`);
+}
 const seabedPreview = readFileSync(path.join(ROOT, 'docs/seabed-preview.webp'));
 assert.equal(seabedPreview.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(seabedPreview.subarray(8, 12).toString('ascii'), 'WEBP');
