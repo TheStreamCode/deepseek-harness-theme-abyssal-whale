@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.7.1] - 2026-12-20
+
+### Fixed
+
+- `cordis.patch.yml` declared the theme row name at the wrong indentation, so the bundle installed but its plugin entry failed validation with `name is required` and did not mount. The row is correctly nested again, and the manifest check now asserts the exact patch structure instead of accepting any indented name line.
+
 ## [1.7.0] - 2026-12-20
 
 ### Changed

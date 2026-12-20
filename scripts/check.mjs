@@ -44,7 +44,13 @@ for (const entry of pkg.files) {
 const patch = read('cordis.patch.yml');
 assert.match(patch, /^- insert:\s*$/m);
 assert.match(patch, /^\s+- id: abyssal-whale\s*$/m);
-assert.match(patch, /^\s+name: '@thestreamcode\/dsh-abyssal-whale'\s*$/m);
+// The row name must stay inside the inserted list item, one level deeper than
+// `- id:`; a flatter line parses as an entry without a name and fails to mount.
+assert.match(
+  patch,
+  /^- insert:\n {4}- id: abyssal-whale\n {6}name: '@thestreamcode\/dsh-abyssal-whale'\s*$/m,
+  'cordis.patch.yml inserts the theme row with its name at the row indentation',
+);
 
 const client = read('client.js');
 assert.equal((client.match(/window\.__ModuleLoader__\.load\(/g) ?? []).length, 1);
