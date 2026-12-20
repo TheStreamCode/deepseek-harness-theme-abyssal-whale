@@ -12,7 +12,13 @@
 
 ![Abyssal Whale active chat preview with sample English content and a soft halo around the composer](docs/chat-preview.webp)
 
-The home and chat previews are illustrative screenshots with sample English content. No personal session names or messages are shown.
+The same two surfaces in the light scheme:
+
+![Abyssal Whale applied to the DeepSeek Harness home screen in the light scheme](docs/preview-light.webp)
+
+![Abyssal Whale light scheme in an active chat, with sea-glass artwork under the transcript](docs/chat-preview-light.webp)
+
+All four previews are illustrative renders with sample English content. No personal session names or messages are shown.
 
 Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no network requests. Both artwork sets are embedded directly in the client bundle as optimized image data.
 

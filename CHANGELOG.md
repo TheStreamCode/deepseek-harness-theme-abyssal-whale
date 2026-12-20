@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Light scheme: a complete warm-paper palette for every overridden token (base `#f6f1e8`, raised surfaces up to `#fffdf9`, sea-glass teal ink, sand highlights). No light surface reaches pure white, so large areas keep a low glare level on an OLED panel, and the whole ramp stays warm instead of drifting to neutral grey.
 - Light artwork set: the hero and the transparent chat layer are re-rendered authoring passes on the dark composition (ComfyUI, MiniMax-H3-Image edit), painted as sea-glass ink on warm paper with a sand rim light and a gold moon. `scripts/light-art.py` derives the ultrawide companion and the re-inked emblem from them, so the set stays reproducible.
+- Light preview screenshots for the README: `docs/preview-light.webp` and `docs/chat-preview-light.webp`, 1600 × 1000 renders with sample English text, next to the existing dark pair.
 - `scripts/embed-art.mjs`, the single supported way to write the eight data URLs into `client.js`; `scripts/check.mjs` now verifies all eight embedded payloads against their files.
 - A universal compatibility layer in place of the per-plugin bridge: `accent-color`, `dialog::backdrop` and `mark` for any plugin surface, on top of a token set that is complete in both schemes.
 

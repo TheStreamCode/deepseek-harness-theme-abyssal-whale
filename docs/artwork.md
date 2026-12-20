@@ -2,7 +2,7 @@
 
 ## Scope
 
-This note covers the visual assets in `art/hero.webp`, `art/hero-wide.webp`, `art/seabed.webp`, `art/hero-light.webp`, `art/hero-wide-light.webp`, `art/seabed-light.webp`, `icon.png`, `icon-light.png`, `docs/preview.webp`, `docs/chat-preview.webp` and `docs/seabed-preview.webp`, plus the copies embedded in `client.js`.
+This note covers the visual assets in `art/hero.webp`, `art/hero-wide.webp`, `art/seabed.webp`, `art/hero-light.webp`, `art/hero-wide-light.webp`, `art/seabed-light.webp`, `icon.png`, `icon-light.png`, `docs/preview.webp`, `docs/chat-preview.webp`, `docs/preview-light.webp`, `docs/chat-preview-light.webp` and `docs/seabed-preview.webp`, plus the copies embedded in `client.js`.
 
 ## Provenance
 
