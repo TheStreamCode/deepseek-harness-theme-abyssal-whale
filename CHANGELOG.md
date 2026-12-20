@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.7.2] - 2026-12-20
+
+### Fixed
+
+- README version references and the release tarball name match 1.7.2. No code change.
+
 ## [1.7.1] - 2026-12-20
 
 ### Fixed

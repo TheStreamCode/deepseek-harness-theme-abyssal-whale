@@ -20,7 +20,7 @@ Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no n
 
 | | |
 | --- | --- |
-| Package | `@thestreamcode/dsh-abyssal-whale` 1.7.0 |
+| Package | `@thestreamcode/dsh-abyssal-whale` 1.7.2 |
 | Distribution | npm (`@thestreamcode/dsh-abyssal-whale`), with GitHub and tarball fallbacks |
 | Type | DeepSeek Harness theme plugin bundle (Client UI + no-op Host seat) |
 | Style | Dark only, static, OLED-first, original pixel art |
@@ -89,7 +89,7 @@ Pinning the full 40-character commit makes the installation reproducible, but Gi
 
 ### From a release
 
-Download `thestreamcode-dsh-abyssal-whale-1.7.0.tgz` from [Releases](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases), extract it, and point **Add plugin** at the extracted `package` folder. A local clone of this repository can be selected the same way. Tarball and local-folder installs are not updatable through the Versions section.
+Download `thestreamcode-dsh-abyssal-whale-1.7.2.tgz` from [Releases](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases), extract it, and point **Add plugin** at the extracted `package` folder. A local clone of this repository can be selected the same way. Tarball and local-folder installs are not updatable through the Versions section.
 
 The bundle has no runtime dependencies and no build step. It is installed and enabled by DSH but remains a normal third-party theme plugin: it makes no calls to any external service.
 
