@@ -4,14 +4,14 @@ Thanks for helping improve the theme. Bug reports, compatibility updates and foc
 
 ## Scope
 
-Abyssal Whale is intentionally a static, dark-only DSH theme. Changes should preserve that scope:
+Abyssal Whale is intentionally a static DSH theme with both palettes and no appearance override. Changes should preserve that scope:
 
 - no animations, timers, canvas/WebGL layers, pointer tracking or wallpaper mode;
 - no runtime dependencies, remote assets, custom fonts or network requests;
 - no modifications to DSH core files or private DOM selectors;
 - no copied official DeepSeek artwork or third-party theme assets.
 
-Palette, accessibility, DSH token compatibility, documentation and test improvements are in scope. A compatibility bridge for an optional plugin is acceptable when it targets that plugin's namespaced classes, restates colors only, stays scoped behind the theme stylesheet, and is listed in the README and visual QA notes.
+Every palette token needs a light and a dark value, and light values must stay warm and below full-white luminance. Palette, accessibility, DSH token compatibility, documentation and test improvements are in scope. Per-plugin color bridges are not: a plugin follows the theme when it reads the `--dsw-*` tokens, and hardcoded plugin CSS is that plugin's concern.
 
 ## Development
 

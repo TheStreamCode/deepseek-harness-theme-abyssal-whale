@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Abyssal Whale",
-    "description": "Static OLED-first pixel-art theme for DeepSeek Harness: true-black UI, an original whale home scene, a transparent whale-tail and manta backdrop behind active chats, a soft static composer halo, matching Free Search settings surfaces, and ultrawide layouts. Enabling it forces and persists DSH's Dark preference and overrides Light/System until the bundle is switched off in Plugins; disabling leaves Dark selected."
+    "description": "Static pixel-art theme for DeepSeek Harness that follows the Appearance setting. Dark keeps true-black OLED surfaces and a luminous whale scene; Light prints the same artwork as ink on warm, low-glare paper. Both schemes add the whale-tail chat backdrop, a soft static composer halo and ultrawide layouts, and the theme never writes your Light, Dark or System choice."
   }
 }

@@ -6,7 +6,7 @@
 
 ![Abyssal Whale cover: a pixel-art whale beneath a bright moon and aurora, with manta rays](assets/cover.webp)
 
-**Abyssal Whale is an unofficial DeepSeek Harness plugin and theme: a static, OLED-first pixel-art dark theme for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH).** It ships as an installable DeepSeek Harness theme plugin bundle with true-black surfaces, deep cobalt light, original pixel-art whale artwork on the blank home screen, a whale-tail and manta backdrop behind active chats, a soft composer halo, and matching Free Search settings surfaces.
+**Abyssal Whale is an unofficial DeepSeek Harness plugin and theme: a static pixel-art theme that follows the Appearance setting, with an OLED-true black dark scheme and a warm paper light scheme.** It ships as an installable DeepSeek Harness theme plugin bundle with original pixel-art whale artwork on the blank home screen, a whale-tail and manta backdrop behind active chats, a soft composer halo, and a complete semantic palette for both schemes.
 
 ![Abyssal Whale applied to the DeepSeek Harness home screen](docs/preview.webp)
 
@@ -14,42 +14,45 @@
 
 The home and chat previews are illustrative screenshots with sample English content. No personal session names or messages are shown.
 
-Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no network requests. The artwork is embedded directly in the client bundle as optimized image data.
+Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no network requests. Both artwork sets are embedded directly in the client bundle as optimized image data.
 
 ## At a glance
 
 | | |
 | --- | --- |
-| Package | `@thestreamcode/dsh-abyssal-whale` 1.7.2 |
+| Package | `@thestreamcode/dsh-abyssal-whale` 1.8.0 |
 | Distribution | npm (`@thestreamcode/dsh-abyssal-whale`), with GitHub and tarball fallbacks |
 | Type | DeepSeek Harness theme plugin bundle (Client UI + no-op Host seat) |
-| Style | Dark only, static, OLED-first, original pixel art |
+| Style | Static pixel art, Light and Dark, follows the DSH Appearance setting |
+| Dark scheme | True black `#000000`, OLED-first, cobalt glow |
+| Light scheme | Warm paper surfaces, no pure white, ink instead of glow |
 | Compatibility audited | DSH `0.3.0-rc.4` Desktop on Windows 11 (static contract audit; live visual review pending) |
-| Optional UI bridge | Free Search plugin `1.2.2` settings page |
 | Runtime dependencies | None |
 | Network calls | None |
 
 ## What it changes
 
-- A true-black `#000000` base, pure-black sidebar and OLED-friendly blue-black raised surfaces.
-- A complete dark semantic palette for DSH: text, borders, buttons, inputs, sidebar, onboarding, settings cards, menus, bubbles, code, diffs, JSON tree, charts, tooltips, scrollbars, focus ring, Shiki syntax colors and the sidebar glass tokens used on macOS.
-- An original pixel-art whale, star field and pixel moon on the blank home, with a matching compact whale mark before the headline and a matching plugin icon.
-- A second original pixel-art layer in active Chat views: two manta rays on the left, a whale's fluke entering from the bottom right, bubbles and sparse stars. It is dimmed, static and anchored behind the transcript and composer.
+- **Two complete palettes for the public DSH token contract.** Every overridden token carries a light and a dark value, so Light, Dark and System all work and the bundle never writes your preference. The dark half is the original true-black palette; the light half is a warm paper palette with ink text, cobalt accents and lowered highlights.
+- **Light is designed for a screen, not for a printout.** Surfaces stay below full-white luminance (`#f6f1e8` base, `#fbf7ef` raised, `#fffdf9` at most), every surface is warm rather than neutral grey, and light chrome uses ink and low-alpha cobalt instead of glow, so large areas never glare on an OLED panel in a dark room.
+- A complete semantic palette in both schemes for DSH: text, borders, buttons, inputs, sidebar, onboarding, settings cards, menus, bubbles, code, diffs, JSON tree, charts, tooltips, scrollbars, focus ring, Shiki syntax colors and the sidebar glass tokens used on macOS.
+- An original pixel-art whale, star field and pixel moon on the blank home, with a matching compact whale mark before the headline and a matching plugin icon. The light scheme ships its own derivations of the same artwork instead of inverting the dark one with filters at runtime.
+- A second original pixel-art layer in active Chat views: two manta rays on the left, a whale's fluke entering from the bottom right, bubbles and sparse stars. It is dimmed, static and anchored behind the transcript and composer, in both schemes.
 - Container-aware placement for the chat artwork: a full Chat pane keeps the side composition, while a narrower or split pane moves a lower-opacity version above the composer. Reduced-transparency preferences hide it, and increased-contrast preferences soften it. The stock bottom fade is removed while this layer is active, so the artwork reaches the composer edge; the composer card stays opaque.
-- A soft, static blue halo around the composer on the blank new-session screen and active Chat views only; standalone non-chat views and embedded conversations keep the host composer surface. It follows the card, brightens slightly when the field has focus, and is hidden for reduced transparency. Increased contrast replaces it with a solid outline. No animation or extra script is used.
-- Cobalt caret and text selection, plus visible focus rings and a subtle hover brightening for composer controls.
-- A scoped palette bridge for the optional **Free Search** settings page (`dsh-free-search` 1.2.2): its cards, inputs, pills, buttons, badges, dropdowns, tooltips, activity rows and compact navigation use the same navy and cobalt palette instead of the plugin's hard-coded neutral grays. Its layout, controls and own motion are unchanged.
+- A soft, static halo around the composer on the blank new-session screen and active Chat views only; standalone non-chat views and embedded conversations keep the host composer surface. It follows the card, brightens slightly when the field has focus, and is hidden for reduced transparency. Increased contrast replaces it with a solid outline. The halo, caret, selection and focus ring read scheme-scoped variables, so the light scheme gets a quiet warm-cobalt outline instead of a dark-room glow.
+- A universal compatibility layer instead of a per-plugin bridge: every `--dsw-*` token is complete in both schemes, so any plugin that consumes DSH tokens follows the theme, and the theme only sets host defaults a plugin page would inherit anyway (`accent-color` for native controls, `dialog::backdrop`, `mark`). Plugin CSS that hardcodes its own colors is not recolored by magic; there is no selector that can reach it.
 - Native DSH typography, spacing and control placement are left intact. The theme changes color, adds its illustrations and a small composer halo, and strengthens composer focus states.
 
 ![The transparent chat artwork shown on pure black](docs/seabed-preview.webp)
 
-The stock click-triggered home whale is replaced by the theme's static scene while Abyssal Whale is active, so there is no second animation or overlapping artwork. The whale scene is shown on the blank standalone home. Active Chat views get the separate whale-tail artwork, with the rays and bubbles kept to the outer margins and transparency across the center so text stays legible. On full panes it sits along the bottom edge; on narrower and split panes the full image appears as a dim band above the composer. Other views and embedded conversations stay on pure black.
+![The light scene: the same whale and moon printed as ink on warm paper](art/hero-light.webp)
+
+The stock click-triggered home whale is replaced by the theme's static scene while Abyssal Whale is active, so there is no second animation or overlapping artwork. The whale scene is shown on the blank standalone home. Active Chat views get the separate whale-tail artwork, with the rays and bubbles kept to the outer margins and transparency across the center so text stays legible. On full panes it sits along the bottom edge; on narrower and split panes the full image appears as a dim band above the composer. Other views and embedded conversations stay on the host base surface.
 
 ## Requirements and compatibility
 
 - DeepSeek Harness `0.3.0-rc.4` Desktop on Windows 11 is the compatibility target. The manifest, installed client services, slots, token set and CSS hooks were audited against the packaged 0.3.0-rc.4 sources; the live visual review for this release is tracked in [`docs/visual-qa.md`](docs/visual-qa.md).
 - The package declares `engines.dsh: "^0.3.0-rc.4"`.
-- Optional compatibility bridge: Free Search plugin `1.2.2`. Its published package was checked against the bridge: every rule that sets a literal color has a matching bridge selector. It targets that version's namespaced classes and changes only colors. If Free Search changes its markup, the bridge may need an update; without Free Search the rest of the theme works unchanged.
+- The palette layer uses the documented `ctx.theme.overrideTokens(source, { light, dark })` contract and reads no theme state. DSH resolves Light, Dark and System itself, sets `body[data-ds-dark-theme]` from the result, and the stylesheet switches artwork and chrome on that attribute.
 - Earlier visual reviews used DSH `0.3.0-rc.2` Desktop on Windows 11. Other hosts and platforms have not been verified.
 - Ultrawide layouts use pane container queries for wide landscape panes as described in [`docs/ultrawide.md`](docs/ultrawide.md); other pane shapes keep the original composition.
 
@@ -89,7 +92,7 @@ Pinning the full 40-character commit makes the installation reproducible, but Gi
 
 ### From a release
 
-Download `thestreamcode-dsh-abyssal-whale-1.7.2.tgz` from [Releases](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases), extract it, and point **Add plugin** at the extracted `package` folder. A local clone of this repository can be selected the same way. Tarball and local-folder installs are not updatable through the Versions section.
+Download `thestreamcode-dsh-abyssal-whale-1.8.0.tgz` from [Releases](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases), extract it, and point **Add plugin** at the extracted `package` folder. A local clone of this repository can be selected the same way. Tarball and local-folder installs are not updatable through the Versions section.
 
 The bundle has no runtime dependencies and no build step. It is installed and enabled by DSH but remains a normal third-party theme plugin: it makes no calls to any external service.
 
@@ -97,20 +100,22 @@ If the page was already open when the bundle was first installed and the theme h
 
 ## Using the theme
 
-Enabling the bundle activates Abyssal Whale. Disabling it removes the palette overrides, styles and artwork immediately and returns DSH to its stock dark appearance, from which Appearance can be used normally again.
+Enabling the bundle activates Abyssal Whale in both schemes. Choose **Light**, **Dark** or **System** in **Settings > General > Appearance** and the theme follows that choice immediately, including an operating-system scheme change while **System** is selected. The bundle never changes the Appearance preference, so switching the theme off returns DSH to its stock palette with your choice untouched.
 
-DSH's Appearance setting persists only its built-in `light`, `dark` and `system` choices; it does not store third-party theme IDs. For that reason Abyssal Whale is implemented as a palette override layer and **enforces dark while enabled**. It does not add a fourth card to Appearance. While enabled, DSH's built-in Dark preference is forced and persisted, and choosing Light or System is overridden until the bundle is switched off in **Plugins**. Disabling the bundle leaves the built-in preference on Dark; choose another option in Appearance if wanted.
+Disabling the bundle removes the palette overrides, styles and artwork immediately. Re-enabling it restores exactly one palette layer and one artwork pair.
 
 ### Ultrawide layouts
 
-On wide landscape panes, such as a 3440 × 1440 display, both decorative layers use the available width instead of sitting inside large black gutters:
+On wide landscape panes, such as a 3440 × 1440 display, both decorative layers use the available width instead of sitting inside large gutters. The thresholds are identical in both schemes:
 
 - **Chat artwork:** when the actual Chat pane is at least 1867 CSS px wide and its aspect ratio is between 1.95 and 2.5, `.dsh-aw-seabed` spans 100% of the pane instead of being capped at 1680 px and centered. The whale tail and manta rays at the sides then meet the sidebar edge and the outer edge of the window, while the transparent center keeps the transcript readable.
-- **New-session hero:** when the scene box is at least 1269 CSS px wide in the same aspect window, a container query hides the original image and displays [`art/hero-wide.webp`](art/hero-wide.webp), which fills the pane. This 3104 × 1380 derivative of the original scene keeps the whale, moon and bubbles intact and extends the star field sideways with the artwork's own star sprites. The hero and chat artwork switch at their own width caps, so the two thresholds are intentionally different.
+- **New-session hero:** when the scene box is at least 1269 CSS px wide in the same aspect window, a container query hides the original image and displays the wide derivative, which fills the pane. Both schemes ship that derivative (3104 × 1380), built from the same scene with the star field extended sideways using the artwork's own star sprites. The hero and chat artwork switch at their own width caps, so the two thresholds are intentionally different.
 
 The queries use the actual scene box, so sidebar width, split panes and display scaling follow the available space. Narrower and compact panes, and 16:9, 16:10 or 32:9 panes outside the aspect window, keep the original layout and artwork. See [`docs/ultrawide.md`](docs/ultrawide.md) for the thresholds, the width matrix, bundle-size impact and verification notes.
 
 ## Palette
+
+Dark: large surfaces are true black or very low luminance; bright pixels are reserved for text, state indicators and the small parts of the illustration that earn them.
 
 | Role | Color |
 | --- | --- |
@@ -120,13 +125,25 @@ The queries use the actual scene box, so sidebar width, split panes and display 
 | DeepSeek-inspired cobalt, links, cyan highlight | `#4d6bfe`, `#78b7ff`, `#6ee7e3` |
 | Success, warning, error, done | `#56d9a0`, `#efc46b`, `#ff7e8c`, `#b9a2ff` |
 
-Large surfaces are true black or very low luminance. Bright pixels are reserved for text, state indicators and the small parts of the illustration that earn them. Main semantic text/background, syntax and `label-dimmed` pairs are checked against WCAG AA in the test suite. In DSH 0.3.0-rc.4 the host also uses `label-dimmed` for input placeholders, so the token is the dimmest label role while still meeting 4.5:1 on the main surfaces.
+Light: warm paper, ink text and low-glare highlights. No surface reaches `#ffffff`, and the raised steps stay warm instead of drifting to grey.
+
+| Role | Color |
+| --- | --- |
+| Base, raised surfaces, sidebar | `#f6f1e8`, `#fbf7ef`/`#fdfaf4`/`#fffdf9`, `#f0e9da` |
+| Inset fields and code | `#efe8da`, `#f4eee2` |
+| Primary, secondary, tertiary, dimmed text | `#1e2b3a`, `#44536a`, `#55647a`, `#54636f` |
+| Cobalt accent, links, highlights | `#3b5bdb`, `#2456b8`, `#2f55cc` |
+| Success, warning, error, done | `#1b7a4e`, `#8a5a12`, `#a72a3b`, `#6b4fc8` |
+
+Main semantic text/background, syntax and `label-dimmed` pairs are checked against WCAG AA in both schemes by the test suite. In DSH 0.3.0-rc.4 the host also uses `label-dimmed` for input placeholders, so the token is the dimmest label role in each palette while still meeting 4.5:1 on the main surfaces.
 
 ## Design notes
 
 - The whale, moon, stars, emblem and chat artwork are generated for this theme by its maintainer using AI image tools, then cropped, resized, alpha-processed and embedded. See [`docs/artwork.md`](docs/artwork.md) for provenance and licensing. No DeepSeek logo file, opencode asset or third-party image is bundled.
-- The 1983 × 793 chat artwork is a second pixel-art layer with its own transparent alpha channel. It is embedded as a WebP data URL and kept in [`art/seabed.webp`](art/seabed.webp). The standard hero scene lives in [`art/hero.webp`](art/hero.webp); its ultrawide derivative lives in [`art/hero-wide.webp`](art/hero-wide.webp) and is used only by the ultrawide new-session source. The hero mark and plugin icon use the same transparent PNG data embedded in the bundle and exported as `icon.png`. There are no external image requests, fonts, scripts or filters.
-- The Free Search palette bridge is part of the same self-contained stylesheet. It restates only color-bearing declarations under `body .dshfs-*` and `body .dsfs-act-*` selectors with stronger scoping than the plugin's own rules. It does not patch or copy the installed plugin, add dependencies, or introduce motion.
+- The light artwork is derived from the dark artwork by [`scripts/light-art.py`](scripts/light-art.py), a deterministic Pillow transform: it inverts the scene into a warm paper field, keeps the subject's cobalt hue as ink, warms the moon and rim highlights, and keeps the chat layer and emblem as ink with their alpha intact. The result is a paper print of the same scene rather than a runtime filter, so the light scheme ships real pixels and applies no CSS filter.
+- The 1983 × 793 chat artwork is a second pixel-art layer with its own transparent alpha channel. Both schemes are embedded as WebP data URLs and kept in [`art/seabed.webp`](art/seabed.webp) and [`art/seabed-light.webp`](art/seabed-light.webp). The standard hero scene lives in [`art/hero.webp`](art/hero.webp) and [`art/hero-light.webp`](art/hero-light.webp); the ultrawide derivatives live in `art/hero-wide*.webp` and are used only by the ultrawide new-session source. The hero mark and plugin icon use the same transparent PNG data embedded in the bundle and exported as `icon.png` and `icon-light.png`. There are no external image requests, fonts, scripts or filters.
+- Both artwork sets are injected into the bundle by [`scripts/embed-art.mjs`](scripts/embed-art.mjs); `scripts/check.mjs` fails when an embedded payload stops matching its file.
+- The compatibility layer is universal by construction: it publishes the palette and sets only host defaults. The 1.7.x releases shipped a scoped bridge for the Free Search settings page; that bridge is gone, because plugin CSS that hardcodes colors cannot be recolored generically and a per-plugin bridge ages with every upstream release.
 - The project was inspired by the pixel-art deep-sea direction shown in community themes and by [Harness Whale Wallpaper](https://github.com/HeShen-1/deepseek-whale-wallpaper), a separate live dot-matrix wallpaper plugin. That project is not a dependency and no code or assets from it are used here.
 - The plugin icon is the whale emblem cropped, centered in a transparent square and sized to stay readable in Plugin Manager.
 
@@ -139,13 +156,21 @@ node scripts/check.mjs
 node --test
 ```
 
-`npm run validate` runs both. The tests load the real `client.js` through a small harness of the DSH module-loader contract and cover registration, theme enforcement, the static artwork, chat-art container rules, embedded and non-chat view scoping, the Free Search palette bridge, cleanup and reapply, token coverage, contrast and manifest constraints. CI runs the same checks on every push and pull request.
+`npm run validate` runs both. The tests load the real `client.js` through a small harness of the DSH module-loader contract and cover registration, the absence of a forced Appearance write, both palettes and their scheme-paired values, the two artwork sets, chat-art container rules, embedded and non-chat view scoping, the universal compatibility layer, cleanup and reapply, token coverage, and contrast in both schemes. CI runs the same checks on every push and pull request.
+
+Refreshing the artwork:
+
+```sh
+python scripts/light-art.py     # derive the light set from the dark set (Pillow)
+node scripts/embed-art.mjs      # write all eight data URLs into client.js
+node scripts/check.mjs          # verify the embedded payloads match the files
+```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution scope and checks, [docs/visual-qa.md](docs/visual-qa.md) for the visual review checklist, and [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## Uninstall
 
-Open **Plugins**, find **Abyssal Whale** and uninstall it. Removing the bundle restores the stock DSH palette and the stock home decoration. The built-in appearance preference remains dark; choose another option in Appearance if wanted.
+Open **Plugins**, find **Abyssal Whale** and uninstall it. Removing the bundle restores the stock DSH palette and the stock home decoration, with the Appearance preference untouched.
 
 ## More DeepSeek Harness projects by TheStreamCode
 

@@ -14,6 +14,9 @@ const EXTRA_TOKENS = [
   '--shiki-token-string-expression', '--shiki-token-punctuation', '--shiki-token-link',
   '--dsw-focus-ring-color', '--dsw-menu-surface-fill',
 ];
+const SCHEMES = ['light', 'dark'];
+// Rendered in this order inside every component: dark artwork first, light second.
+const ART_ORDER = ['dark', 'light'];
 
 function element(type, props, ...children) {
   return { element: true, type, props: props ?? {}, children: children.flat(Infinity) };
@@ -33,7 +36,7 @@ function loadDefinition() {
   }) };
 }
 
-function makeHarness(initialPreference) {
+function makeHarness(initialPreference = 'system') {
   const state = {
     preference: initialPreference,
     setThemeCalls: [],
@@ -54,12 +57,10 @@ function makeHarness(initialPreference) {
     head: { appendChild(style) { state.styleElements.push(style); } },
   };
   const theme = {
-    getTheme() { return { preference: state.preference }; },
+    getTheme() { return { preference: state.preference, active: { colorScheme: state.preference === 'dark' ? 'dark' : 'light' } }; },
     setTheme(id) {
       state.setThemeCalls.push(id);
-      if (state.preference === id) return;
       state.preference = id;
-      for (const listener of state.listeners.get('theme/change') ?? []) listener({ preference: id });
     },
     overrideTokens(source, tokens) {
       state.tokenCalls.push({ source, tokens });
@@ -96,7 +97,7 @@ function makeHarness(initialPreference) {
   return { ctx, state, document };
 }
 
-function run(initialPreference = 'light') {
+function run(initialPreference = 'system') {
   const { definition, sandbox, factory } = loadDefinition();
   const plugin = factory();
   const harness = makeHarness(initialPreference);
@@ -144,6 +145,12 @@ function contrast(a, b) {
   return (high + 0.05) / (low + 0.05);
 }
 
+function schemeTokens(state, scheme) {
+  return Object.fromEntries(
+    Object.entries(state.tokenCalls[0].tokens).map(([name, pair]) => [name, pair[scheme]]),
+  );
+}
+
 test('the client artifact uses the DSH module-loader contract', () => {
   const { definition, plugin } = run();
   assert.equal(definition.id, '@thestreamcode/dsh-abyssal-whale');
@@ -152,7 +159,7 @@ test('the client artifact uses the DSH module-loader contract', () => {
   assert.equal(typeof plugin.apply, 'function');
 });
 
-test('applying registers one complete, scheme-paired palette layer', () => {
+test('applying registers one complete palette layer covering both schemes', () => {
   const { state } = run();
   assert.equal(state.tokenCalls.length, 1);
   const { source, tokens } = state.tokenCalls[0];
@@ -163,25 +170,27 @@ test('applying registers one complete, scheme-paired palette layer', () => {
   for (const token of EXTRA_TOKENS) assert.ok(token in tokens, `covers ${token}`);
   for (const [name, pair] of Object.entries(tokens)) {
     assert.match(name, /^--/);
-    assert.ok(name.startsWith('--dsw-') || name.startsWith('--shiki-'), `unexpected token ${name}`);
-    assert.equal(typeof pair.light, 'string', `${name} light is a string`);
-    assert.equal(typeof pair.dark, 'string', `${name} dark is a string`);
-    assert.ok(pair.light.length > 0 && pair.light === pair.dark, `${name} mirrors its dark value in light mode`);
+    assert.ok(name.startsWith('--dsw-') || name.startsWith('--shiki-') || name === '--dsw-focus-ring-color' || name === '--dsw-menu-surface-fill', `unexpected token ${name}`);
+    for (const scheme of SCHEMES) {
+      const value = pair[scheme];
+      assert.equal(typeof value, 'string', `${name} ${scheme} is a string`);
+      assert.ok(value.length > 0, `${name} ${scheme} is populated`);
+    }
   }
+  // The slideshow stage is deliberately black in both palettes; everything else
+  // has to be its own light value, or the theme would keep dark chrome in Light.
+  const invariant = names.filter(name => tokens[name].light === tokens[name].dark);
+  assert.deepEqual(invariant, ['--dsw-alias-bg-presentation-stage'], 'only the presentation stage is scheme-invariant');
   for (const name of names) assert.equal(name.startsWith('--dsw-static-'), false, 'raw primitives are not overridden');
 });
 
-test('the theme forces dark and reasserts it after a later preference change', () => {
-  const { state } = run('light');
-  assert.deepEqual(state.setThemeCalls, ['dark']);
-  assert.equal(state.preference, 'dark');
-  state.setThemeCalls.length = 0;
-  state.listeners.get('theme/change')[0]({ preference: 'dark' });
-  assert.deepEqual(state.setThemeCalls, []);
-  state.preference = 'light';
-  state.listeners.get('theme/change')[0]({ preference: 'light' });
-  assert.deepEqual(state.setThemeCalls, ['dark']);
-  assert.equal(state.preference, 'dark');
+test('the palette follows the host appearance and never writes the preference', () => {
+  for (const preference of ['light', 'dark', 'system']) {
+    const { state } = run(preference);
+    assert.deepEqual(state.setThemeCalls, [], `starting on ${preference} does not force a scheme`);
+    assert.equal(state.preference, preference, 'the stored preference is untouched');
+    assert.equal(state.listeners.get('theme/change'), undefined, 'no theme listener is installed');
+  }
 });
 
 test('the frame replaces the stock whale on home and adds the transparent seabed in chats', () => {
@@ -192,21 +201,27 @@ test('the frame replaces the stock whale on home and adds the transparent seabed
   const child = { marker: 'wrapped-content' };
   const rendered = frame.component({ hero: true, children: child });
   const nodes = allElements(rendered);
-  const art = nodes.find(node => node.type === 'img' && node.props.className === 'dsh-aw-art dsh-aw-art-base');
-  assert.ok(art, 'hero rendering contains the standard pixel-art image');
-  assert.match(art.props.src, /^data:image\/webp;base64,/);
-  assert.equal(art.props.alt, '');
-  assert.equal(art.props.width, 1672);
-  assert.equal(art.props.height, 941);
-  assert.equal(art.props.draggable, false);
-  const wideArt = nodes.find(node => node.type === 'img' && node.props.className === 'dsh-aw-art dsh-aw-art-wide');
-  assert.ok(wideArt, 'hero rendering contains the ultrawide image for CSS container selection');
-  assert.match(wideArt.props.src, /^data:image\/webp;base64,/);
-  assert.notEqual(wideArt.props.src, art.props.src);
-  assert.equal(wideArt.props.alt, '');
-  assert.equal(wideArt.props.width, 3104);
-  assert.equal(wideArt.props.height, 1380);
-  assert.equal(wideArt.props.draggable, false);
+
+  for (const scheme of SCHEMES) {
+    const base = nodes.find(node => node.type === 'img' && node.props.className === `dsh-aw-art dsh-aw-art-base dsh-aw-art-${scheme}`);
+    assert.ok(base, `hero rendering contains the ${scheme} pixel-art image`);
+    assert.match(base.props.src, /^data:image\/webp;base64,/);
+    assert.equal(base.props.alt, '');
+    assert.equal(base.props.width, 1672);
+    assert.equal(base.props.height, 941);
+    assert.equal(base.props.draggable, false);
+
+    const wide = nodes.find(node => node.type === 'img' && node.props.className === `dsh-aw-art dsh-aw-art-wide dsh-aw-art-${scheme}`);
+    assert.ok(wide, `hero rendering contains the ${scheme} ultrawide image for CSS container selection`);
+    assert.match(wide.props.src, /^data:image\/webp;base64,/);
+    assert.notEqual(wide.props.src, base.props.src);
+    assert.equal(wide.props.width, 3104);
+    assert.equal(wide.props.height, 1380);
+    assert.equal(wide.props.draggable, false);
+  }
+
+  const artSources = nodes.filter(node => node.type === 'img').map(node => node.props.src);
+  assert.equal(new Set(artSources).size, 4, 'both schemes ship their own base and wide artwork');
   assert.equal(nodes.some(node => ['picture', 'source'].includes(node.type)), false, 'container queries select the image without viewport media sources');
   assert.ok(rendered.children.includes(child), 'children are rendered');
   assert.ok(nodes.some(node => node.props.className === 'dsh-aw-scene'));
@@ -214,32 +229,38 @@ test('the frame replaces the stock whale on home and adds the transparent seabed
 
   const chat = frame.component({ hero: false, children: child });
   const chatNodes = allElements(chat);
-  const seabed = chatNodes.find(node => node.type === 'img' && node.props.className === 'dsh-aw-seabed');
-  assert.ok(seabed, 'chat rendering contains the transparent seabed image');
-  assert.match(seabed.props.src, /^data:image\/webp;base64,/);
-  assert.equal(seabed.props.alt, '');
-  assert.equal(seabed.props.width, 1983);
-  assert.equal(seabed.props.height, 793);
-  assert.equal(seabed.props.draggable, false);
+  for (const scheme of SCHEMES) {
+    const seabed = chatNodes.find(node => node.type === 'img' && node.props.className === `dsh-aw-seabed dsh-aw-seabed-${scheme}`);
+    assert.ok(seabed, `chat rendering contains the ${scheme} transparent seabed image`);
+    assert.match(seabed.props.src, /^data:image\/webp;base64,/);
+    assert.equal(seabed.props.alt, '');
+    assert.equal(seabed.props.width, 1983);
+    assert.equal(seabed.props.height, 793);
+    assert.equal(seabed.props.draggable, false);
+  }
   assert.ok(chat.children.includes(child), 'children are rendered in chats too');
   assert.ok(chatNodes.some(node => node.props.className === 'dsh-aw-chat-scene'));
   assert.equal(chatNodes.some(node => node.type === 'img' && typeof node.props.className === 'string' && /(?:^|\s)dsh-aw-art(?:\s|$)/.test(node.props.className)), false, 'hero whale is not repeated in chats');
   assert.equal(chatNodes.some(node => ['svg', 'canvas', 'script', 'iframe'].includes(node.type)), false);
 });
 
-test('the hero emblem occupies the brand slot and follows the requested size', () => {
+test('the hero emblem occupies the brand slot, ships both schemes and follows the requested size', () => {
   const { state } = run();
   const mark = registration(state, 'conversation.hero.brand.mark');
-  const at28 = allElements(mark.component({ size: 28 })).find(node => node.type === 'img');
-  assert.ok(at28);
-  assert.equal(at28.props.width, 28);
-  assert.equal(at28.props.height, 28);
-  assert.equal(at28.props.alt, '');
-  assert.equal(at28.props.draggable, false);
-  assert.match(at28.props.src, /^data:image\/png;base64,/);
-  assert.ok(at28.props.src.length > 1000);
-  const fallback = allElements(mark.component({})).find(node => node.type === 'img');
-  assert.equal(fallback.props.width, 32);
+  const at28 = allElements(mark.component({ size: 28 })).filter(node => node.type === 'img');
+  assert.equal(at28.length, 2, 'one emblem per scheme');
+  for (const [index, scheme] of ART_ORDER.entries()) {
+    const node = at28[index];
+    assert.equal(node.props.className, `dsh-aw-mark dsh-aw-mark-${scheme}`);
+    assert.equal(node.props.width, 28);
+    assert.equal(node.props.height, 28);
+    assert.equal(node.props.alt, '');
+    assert.equal(node.props.draggable, false);
+    assert.match(node.props.src, /^data:image\/png;base64,/);
+  }
+  assert.notEqual(at28[0].props.src, at28[1].props.src, 'the light emblem is its own asset');
+  const fallback = allElements(mark.component({})).filter(node => node.type === 'img');
+  assert.equal(fallback[0].props.width, 32);
 });
 
 test('the stylesheet is present locally and contains no motion or network primitives', () => {
@@ -284,6 +305,28 @@ test('the stylesheet is present locally and contains no motion or network primit
   assert.doesNotMatch(CLIENT, /<script|<image/);
 });
 
+test('each scheme paints only its own artwork and chrome', () => {
+  const { state } = run();
+  const css = state.styleElements[0].textContent;
+  assert.match(css, /body\[data-ds-dark-theme\] \.dsh-aw-art-light,\nbody\[data-ds-dark-theme\] \.dsh-aw-seabed-light,\nbody\[data-ds-dark-theme\] \.dsh-aw-mark-light \{\s*display: none;\s*\}/, 'dark mode hides every light asset');
+  assert.match(css, /body:not\(\[data-ds-dark-theme\]\) \.dsh-aw-art-dark,\nbody:not\(\[data-ds-dark-theme\]\) \.dsh-aw-seabed-dark,\nbody:not\(\[data-ds-dark-theme\]\) \.dsh-aw-mark-dark \{\s*display: none;\s*\}/, 'light mode hides every dark asset');
+
+  // Chrome tokens are published per scheme on body, so the halo, caret and
+  // selection follow the resolved appearance instead of a hardcoded palette.
+  const darkBlock = css.slice(css.indexOf('body {\n  --dsh-aw-halo-edge'), css.indexOf('body:not([data-ds-dark-theme]) {'));
+  const lightBlock = css.slice(css.indexOf('body:not([data-ds-dark-theme]) {'), css.indexOf('.dsh-aw-frame {'));
+  assert.match(darkBlock, /--dsh-aw-caret: #82b6ff;/);
+  assert.match(darkBlock, /--dsh-aw-selection: rgba\(77, 107, 254, 0\.40\);/);
+  assert.match(lightBlock, /--dsh-aw-caret: #2f55cc;/);
+  assert.match(lightBlock, /--dsh-aw-selection: rgba\(47, 85, 204, 0\.22\);/);
+  for (const name of ['--dsh-aw-halo-edge', '--dsh-aw-halo-core', '--dsh-aw-halo-aura', '--dsh-aw-halo-inset', '--dsh-aw-ring', '--dsh-aw-caret', '--dsh-aw-selection', '--dsh-aw-selection-ink', '--dsh-aw-contrast-edge']) {
+    assert.ok(darkBlock.includes(`${name}:`), `${name} has a dark value`);
+    assert.ok(lightBlock.includes(`${name}:`), `${name} has a light value`);
+  }
+  assert.match(css, /\[data-composer-input\] \{\s*caret-color: var\(--dsh-aw-caret\);\s*\}/);
+  assert.match(css, /::selection \{\s*background: var\(--dsh-aw-selection\);\s*color: var\(--dsh-aw-selection-ink\);\s*\}/);
+});
+
 test('chat-only composer overrides do not leak into embedded conversations or non-chat views', () => {
   const { state } = run();
   const css = state.styleElements[0].textContent;
@@ -304,9 +347,9 @@ test('chat-only composer overrides do not leak into embedded conversations or no
   // The same leak class applied to the composer glow: a standalone
   // trajectory/review body mounts the frame and the composer card but has no
   // `[data-chat-flow]`, so the chat scene stays `display: none` and the halo
-  // would float over a plain black surface. Every glow selector must therefore
-  // opt into the hero phase (where the whale artwork is rendered) or a live
-  // Chat flow, and still exclude embedded conversations.
+  // would float over a plain surface. Every glow selector must therefore opt
+  // into the hero phase (where the whale artwork is rendered) or a live Chat
+  // flow, and still exclude embedded conversations.
   const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const glowRules = [...withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .map(([, selector, body]) => ({ selector: selector.trim(), body }))
@@ -333,8 +376,10 @@ test('the composer glow covers the home hero and the active Chat and respects ac
   assert.ok(css.includes(`${glow(':focus-within::before')} {`), 'the halo brightens while the composer is focused');
   assert.ok(css.includes(`${glow(' button:focus-visible')} {`), 'composer controls get a visible focus ring');
   assert.ok(css.includes(`${glow(' button:hover:not(:disabled)')} {`), 'composer controls brighten on hover');
-  assert.match(css, /\[data-composer-input\] \{\s*caret-color: #82b6ff;\s*\}/);
-  assert.match(css, /::selection \{\s*background: rgba\(77, 107, 254, 0\.40\);\s*color: #f2f7ff;\s*\}/);
+  const glowBlock = css.slice(css.indexOf(`${glow('::before')} {`), css.indexOf(`${glow(':focus-within::before')} {`));
+  assert.match(glowBlock, /0 0 0 1px var\(--dsh-aw-halo-edge\)/, 'the halo edge is scheme-driven');
+  assert.match(glowBlock, /0 0 24px 0 var\(--dsh-aw-halo-core\)/, 'the halo core is scheme-driven');
+  assert.match(glowBlock, /0 0 64px 4px var\(--dsh-aw-halo-aura\)/, 'the halo aura is scheme-driven');
 
   const reducedAt = css.indexOf('@media (prefers-reduced-transparency: reduce)');
   const contrastAt = css.indexOf('@media (prefers-contrast: more)');
@@ -342,7 +387,7 @@ test('the composer glow covers the home hero and the active Chat and respects ac
   const reducedBlock = css.slice(reducedAt, contrastAt);
   const contrastBlock = css.slice(contrastAt);
   assert.ok(reducedBlock.includes(glow('::before')), 'reduced transparency hides the halo');
-  assert.match(contrastBlock, /outline: 1px solid rgba\(140, 184, 255, 0\.72\)/);
+  assert.match(contrastBlock, /outline: 1px solid var\(--dsh-aw-contrast-edge\)/);
   assert.ok(contrastBlock.includes(glow('::before')), 'increased contrast replaces the halo with a solid edge');
   assert.ok(contrastBlock.includes(glow('')), 'the contrast outline follows the same hero and Chat scopes');
 
@@ -352,19 +397,15 @@ test('the composer glow covers the home hero and the active Chat and respects ac
   assert.match(css.slice(narrowAt, css.indexOf('@container (min-width: 1867px)', narrowAt)), /opacity: 0\.42;/);
 });
 
-test('the optional Free Search settings page receives a scoped, theme-coloured bridge', () => {
+test('the compatibility layer is universal instead of plugin-specific', () => {
   const { state } = run();
   const css = state.styleElements[0].textContent;
-  assert.match(css, /body \.dshfs-card\{[^}]*background:rgba\(8, 20, 34, 0\.82\)[^}]*color:#eaf3ff/);
-  assert.match(css, /body \.dshfs-pillOn\{[^}]*background:rgba\(77, 107, 254, 0\.12\)/);
-  assert.match(css, /body \.dshfs-save\{[^}]*background:#3f63e8[^}]*color:#ffffff/);
-  assert.match(css, /body \.dshfs-input:focus-visible\{[^}]*border-color:#6fa3ff/);
-  assert.match(css, /body \.dshfs-ddPanel\{[^}]*background:#081827/);
-  assert.match(css, /body \.dshfs-mobileNav\{[^}]*background:rgba\(6, 17, 29, 0\.94\)/);
-  assert.match(css, /body \.dsfs-act-card\{/);
-  assert.match(css, /body \.dsfs-act-bar i\{background:#4d6bfe\}/);
-  assert.doesNotMatch(css, /#0a84ff|#0071e3|#34c759|rgba\(30, 30, 32|prefers-color-scheme/i, 'stock Free Search palette is fully bridged');
-  assert.doesNotMatch(css, /body \.dshfs[^}]*!(?:important)/, 'the bridge does not rely on important declarations');
+  assert.match(css, /body \{\s*accent-color: var\(--dsw-alias-brand-primary-new-colorprimary-new-color\);\s*\}/, 'native controls in any plugin follow the accent colour');
+  assert.match(css, /dialog::backdrop \{\s*background: var\(--dsw-alias-bg-mask-1\);\s*\}/, 'native dialog scrims follow the palette');
+  assert.match(css, /mark \{\s*background: var\(--dsw-alias-markdown-tag\);\s*color: var\(--dsw-alias-label-primary\);\s*\}/);
+  assert.doesNotMatch(css, /\.dshfs-|\.dsfs-act-|dsh-free-search/, 'no per-plugin bridge ships any more');
+  assert.doesNotMatch(css, /!important/, 'the layer never forces a declaration');
+  assert.doesNotMatch(css, /prefers-color-scheme/, 'scheme selection comes from the host attribute, not a media query');
 });
 
 test('disposal removes the styles, palette layer and slot contributions', () => {
@@ -373,9 +414,7 @@ test('disposal removes the styles, palette layer and slot contributions', () => 
   assert.equal(state.styleElements[0].removed, true);
   assert.equal(state.tokenCalls[0].disposed, true);
   for (const injection of state.injections) injection.dispose();
-  for (const dispose of state.onDisposers) dispose();
   assert.ok(state.registrations.every(entry => entry.disposed), 'slot registrations are released');
-  assert.equal(state.listeners.get('theme/change').length, 0, 'theme change listeners are released');
   assert.equal(state.effects.length, 2);
 });
 
@@ -390,59 +429,81 @@ test('reapplying after disposal leaves exactly one active style, palette layer a
   assert.equal(activeStyles.length, 1, 'one live stylesheet after reload');
   assert.equal(activeStyles[0].id, 'dsh-abyssal-whale-style');
   assert.equal(app.state.tokenCalls.filter(call => !call.disposed).length, 1, 'one live palette layer');
-  assert.equal(app.state.listeners.get('theme/change').length, 1, 'one live theme listener');
   assert.equal(app.state.registrations.filter(entry => !entry.disposed).length, 2, 'one live frame and brand mark');
 });
 
-test('large surfaces are true black or very low luminance', () => {
+test('the dark palette keeps true-black, OLED-friendly surfaces', () => {
   const { state } = run();
-  const tokens = state.tokenCalls[0].tokens;
-  const value = name => tokens[name].dark;
-  assert.equal(value('--dsw-alias-bg-base'), '#000000');
-  assert.equal(value('--dsw-alias-bg-presentation-stage'), '#000000');
-  assert.equal(value('--dsw-specific-sidebar-fill'), '#000000');
+  const tokens = schemeTokens(state, 'dark');
+  assert.equal(tokens['--dsw-alias-bg-base'], '#000000');
+  assert.equal(tokens['--dsw-alias-bg-presentation-stage'], '#000000');
+  assert.equal(tokens['--dsw-specific-sidebar-fill'], '#000000');
   for (const name of ['--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-bg-layer-3', '--dsw-alias-bg-overlay']) {
-    assert.ok(luminance(value(name)) < 0.05, `${name} remains an OLED-friendly dark surface`);
+    assert.ok(luminance(tokens[name]) < 0.05, `${name} remains an OLED-friendly dark surface`);
   }
 });
 
-test('primary semantic colour pairs meet WCAG AA contrast', () => {
+test('the light palette stays warm and never reaches pure white', () => {
   const { state } = run();
-  const tokens = Object.fromEntries(Object.entries(state.tokenCalls[0].tokens).map(([name, pair]) => [name, pair.dark]));
-  const bgs = ['--dsw-alias-bg-base', '--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-bg-layer-3', '--dsw-alias-bg-overlay', '--dsw-specific-bubble', '--dsw-specific-input-major'];
-  const text = ['--dsw-alias-label-primary', '--dsw-alias-label-secondary', '--dsw-alias-label-tertiary', '--dsw-alias-label-dimmed', '--dsw-alias-link'];
-  for (const bg of bgs) {
-    for (const fg of text) {
-      const ratio = contrast(tokens[fg], tokens[bg]);
-      assert.ok(ratio >= 4.5, `${fg} on ${bg}: ${ratio.toFixed(2)}:1`);
-    }
-  }
-  for (const fg of ['--dsw-alias-state-business-primary', '--dsw-alias-state-success-primary', '--dsw-alias-state-warn-primary', '--dsw-alias-state-error-primary', '--dsw-alias-state-done-primary']) {
-    for (const bg of ['--dsw-alias-bg-base', '--dsw-alias-bg-layer-2']) {
-      const ratio = contrast(tokens[fg], tokens[bg]);
-      assert.ok(ratio >= 4.5, `${fg} on ${bg}: ${ratio.toFixed(2)}:1`);
-    }
-  }
-  assert.ok(contrast(tokens['--dsw-alias-label-on-color'], tokens['--dsw-alias-button-info-fill']) >= 4.5);
-  assert.ok(contrast(tokens['--dsw-alias-label-primary-foreground'], tokens['--dsw-alias-button-primary-fill']) >= 4.5);
-  assert.ok(contrast(tokens['--dsw-alias-label-document-preview'], tokens['--dsw-alias-bg-document-preview']) >= 4.5);
-  for (const fg of ['--dsw-alias-state-success-primary', '--dsw-alias-state-warn-primary', '--dsw-alias-state-error-primary']) {
-    assert.ok(contrast(tokens[fg], tokens['--dsw-alias-bg-base']) >= 4.5);
-  }
-});
-
-test('syntax tokens and diff markers remain readable on their dark surfaces', () => {
-  const { state } = run();
-  const tokens = Object.fromEntries(Object.entries(state.tokenCalls[0].tokens).map(([name, pair]) => [name, pair.dark]));
-  const syntax = [
-    '--shiki-foreground', '--shiki-token-constant', '--shiki-token-string', '--shiki-token-comment',
-    '--shiki-token-keyword', '--shiki-token-parameter', '--shiki-token-function',
-    '--shiki-token-string-expression', '--shiki-token-punctuation', '--shiki-token-link',
+  const tokens = schemeTokens(state, 'light');
+  const surfaces = [
+    '--dsw-alias-bg-base', '--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2',
+    '--dsw-alias-bg-layer-3', '--dsw-alias-bg-overlay', '--dsw-specific-sidebar-fill',
+    '--dsw-specific-input-major', '--dsw-alias-settings-card-fill',
   ];
-  for (const fg of syntax) {
-    const ratio = contrast(tokens[fg], tokens['--shiki-background']);
-    assert.ok(ratio >= 4.5, `${fg}: ${ratio.toFixed(2)}:1 on code background`);
+  for (const name of surfaces) {
+    const value = tokens[name];
+    assert.notEqual(value.toLowerCase(), '#ffffff', `${name} is never pure white`);
+    const [r, , b] = hexToRgb(value);
+    assert.ok(r > b, `${name} stays on the warm side of neutral (r ${r} > b ${b})`);
+    assert.ok(luminance(value) < 0.99, `${name} stays below full-white luminance`);
   }
-  assert.ok(contrast(tokens['--dsw-alias-file-diff-added-marker'], tokens['--dsw-alias-file-diff-added-bg']) >= 4.5);
-  assert.ok(contrast(tokens['--dsw-alias-file-diff-deleted-marker'], tokens['--dsw-alias-file-diff-deleted-bg']) >= 4.5);
+  // Text keeps the theme's cobalt ink instead of a neutral black, so it is dark
+  // and slightly blue; the warmth of the scheme lives in the paper surfaces.
+  for (const name of ['--dsw-alias-label-primary', '--dsw-alias-label-secondary', '--dsw-alias-label-tertiary', '--dsw-alias-label-dimmed']) {
+    assert.ok(luminance(tokens[name]) < 0.2, `${name} stays an ink tone`);
+  }
+  assert.equal(tokens['--dsw-alias-bg-presentation-stage'], '#000000', 'a slideshow stage stays black in both schemes');
 });
+
+for (const scheme of SCHEMES) {
+  test(`primary semantic colour pairs meet WCAG AA in the ${scheme} palette`, () => {
+    const { state } = run();
+    const tokens = schemeTokens(state, scheme);
+    const bgs = ['--dsw-alias-bg-base', '--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-bg-layer-3', '--dsw-alias-bg-overlay', '--dsw-specific-bubble', '--dsw-specific-input-major'];
+    const text = ['--dsw-alias-label-primary', '--dsw-alias-label-secondary', '--dsw-alias-label-tertiary', '--dsw-alias-label-dimmed', '--dsw-alias-link'];
+    for (const bg of bgs) {
+      for (const fg of text) {
+        const ratio = contrast(tokens[fg], tokens[bg]);
+        assert.ok(ratio >= 4.5, `${fg} on ${bg}: ${ratio.toFixed(2)}:1`);
+      }
+    }
+    for (const fg of ['--dsw-alias-state-business-primary', '--dsw-alias-state-success-primary', '--dsw-alias-state-warn-primary', '--dsw-alias-state-error-primary', '--dsw-alias-state-done-primary']) {
+      for (const bg of ['--dsw-alias-bg-base', '--dsw-alias-bg-layer-2']) {
+        const ratio = contrast(tokens[fg], tokens[bg]);
+        assert.ok(ratio >= 4.5, `${fg} on ${bg}: ${ratio.toFixed(2)}:1`);
+      }
+    }
+    assert.ok(contrast(tokens['--dsw-alias-label-on-color'], tokens['--dsw-alias-button-info-fill']) >= 4.5);
+    assert.ok(contrast(tokens['--dsw-alias-label-primary-foreground'], tokens['--dsw-alias-button-primary-fill']) >= 4.5);
+    assert.ok(contrast(tokens['--dsw-alias-label-document-preview'], tokens['--dsw-alias-bg-document-preview']) >= 4.5);
+    assert.ok(contrast(tokens['--dsw-alias-tooltip-label'], tokens['--dsw-alias-tooltip-bg']) >= 4.5);
+    assert.ok(contrast(tokens['--dsw-alias-toast-label'], tokens['--dsw-alias-toast-bg']) >= 4.5);
+  });
+
+  test(`syntax tokens and diff markers remain readable on their surfaces in the ${scheme} palette`, () => {
+    const { state } = run();
+    const tokens = schemeTokens(state, scheme);
+    const syntax = [
+      '--shiki-foreground', '--shiki-token-constant', '--shiki-token-string', '--shiki-token-comment',
+      '--shiki-token-keyword', '--shiki-token-parameter', '--shiki-token-function',
+      '--shiki-token-string-expression', '--shiki-token-punctuation', '--shiki-token-link',
+    ];
+    for (const fg of syntax) {
+      const ratio = contrast(tokens[fg], tokens['--shiki-background']);
+      assert.ok(ratio >= 4.5, `${fg}: ${ratio.toFixed(2)}:1 on code background`);
+    }
+    assert.ok(contrast(tokens['--dsw-alias-file-diff-added-marker'], tokens['--dsw-alias-file-diff-added-bg']) >= 4.5);
+    assert.ok(contrast(tokens['--dsw-alias-file-diff-deleted-marker'], tokens['--dsw-alias-file-diff-deleted-bg']) >= 4.5);
+  });
+}

@@ -1,7 +1,7 @@
 {
   "name": "@thestreamcode/dsh-abyssal-whale",
-  "version": "1.7.2",
-  "description": "OLED-first static pixel-art theme for DeepSeek Harness, with a hero whale, whale-tail chat backdrop, composer halo and Free Search palette",
+  "version": "1.8.0",
+  "description": "Pixel-art theme for DeepSeek Harness that follows Appearance: OLED-true black or warm paper ink, with hero whale, chat backdrop and composer halo",
   "type": "module",
   "license": "MIT",
   "keywords": [
@@ -10,7 +10,9 @@
     "dsh-plugin",
     "theme",
     "dark-theme",
+    "light-theme",
     "oled",
+    "warm",
     "pixel-art"
   ],
   "repository": {
@@ -34,9 +36,13 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.png",
+    "icon-light.png",
     "art/hero.webp",
     "art/hero-wide.webp",
     "art/seabed.webp",
+    "art/hero-light.webp",
+    "art/hero-wide-light.webp",
+    "art/seabed-light.webp",
     "assets/cover.webp",
     "docs",
     "scripts",
@@ -53,6 +59,7 @@
   "scripts": {
     "test": "node --test",
     "check": "node scripts/check.mjs",
+    "art": "node scripts/embed-art.mjs",
     "validate": "node scripts/check.mjs && node --test"
   },
   "dsh": {

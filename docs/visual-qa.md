@@ -95,9 +95,9 @@ These rc.4 scenarios were not re-captured and must be checked by the live review
 3. Embedded conversation (subagent sidebar chat and experimental review chat) and a non-chat conversation view (trajectory): no seabed, stock composer-seat fade restored, no composer glow or elevation tint, no horizontal overflow.
 4. Composer in the home hero and active Chat: halo at rest and on focus, `:focus-visible` ring on composer buttons, hover brightening, cobalt caret and selection readability. A settling blank session shows neither the halo nor the artwork.
 5. Emulated `prefers-reduced-transparency: reduce` (seabed and halo hidden; composer-seat gradient intact) and `prefers-contrast: more` (halo hidden, 1 px composer outline, seabed at 0.45).
-6. Appearance switched to Light or System while enabled (returns to and persists Dark); disabling the bundle immediately removes styles and tokens while leaving Dark selected; re-enabling restores exactly one layer.
+6. Appearance switched to Light, Dark and System while enabled (the theme follows and never rewrites the preference); disabling the bundle immediately removes styles and tokens while the preference stays as chosen; re-enabling restores exactly one layer.
 7. Slots and HMR after an enable/disable cycle: exactly one whale scene and brand mark, no duplicate style element, no console error.
-8. Plugins list/detail metadata, preview images and icon; code blocks, diffs, JSON tree, charts, settings, onboarding, tooltips, dialogs and Free Search 1.2.2 surfaces (if installed).
+8. Plugins list/detail metadata, preview images and icon; code blocks, diffs, JSON tree, charts, settings, onboarding, tooltips and dialogs.
 
 Existing rows above remain records of the earlier rc.2 reviews; they do not establish rc.4 visual results.
 
@@ -124,9 +124,28 @@ The ultrawide rows were added with the ultrawide-support pull request; the rows 
 1. Enable Abyssal Whale in **Plugins** and reload once if the updated client was already open before installation.
 2. Confirm the blank home still shows one whale, the moon, the brand mark and no seabed.
 3. Open a populated Chat. Check the full pane, then open the browser side pane to exercise the compact container layout. Confirm the composer stays opaque and text remains easy to read.
-4. Open **Free Search** with plugin version 1.2.2. Check the engine page, a collapsed section, an expanded tool row, a dropdown, a focused input and a save/discard boundary.
+4. Switch **Settings > General > Appearance** through Light, Dark and System. Repeat steps 2 and 3 in both schemes and confirm the whale scene, the chat artwork, the emblem and the composer halo each switch once, with no dark artwork left on the light paper or the reverse.
 5. Review code blocks, diffs, settings, onboarding and dialogs. Report any off-palette surface with a screenshot that has private titles and paths removed.
 6. To test accessibility fallbacks, use an operating-system or browser setting that reduces transparency or increases contrast, or emulate the media features in DevTools.
 7. On an ultrawide display (for example 3440 × 1440), confirm that the Chat seabed meets both pane edges and that a blank new session shows the wide hero edge to edge without hiding the whale, moon or title. Check a standard-width window as well, where the original centered hero must remain.
 
-The bridge targets Free Search 1.2.2's namespaced classes. If a later Free Search release changes its markup or adds new surfaces, repeat this checklist and update the bridge rather than editing the installed plugin.
+The theme ships no per-plugin color bridge. A third-party page that renders in an off-palette surface is expected to be bridgeable only by that plugin reading the `--dsw-*` tokens, and should be reported upstream rather than patched here.
+
+## Light scheme review (1.8.0)
+
+- **Date:** 2026-12-20
+- **Theme:** Abyssal Whale 1.8.0
+- **Host:** DeepSeek Harness `0.3.0-rc.4` Desktop, packaged `app.asar`, Windows 11
+- **Method:** palette and contrast verified by the automated suite; artwork derived and inspected as images. The live shell review has not been repeated for this release.
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Token coverage and contrast, both schemes | Verified by `node --test` | 176 tokens, each with a light and a dark value; only the presentation stage stays black in both. Primary text pairs, state colours, Shiki tokens, diff markers, tooltips and toasts meet 4.5:1 in both palettes. |
+| Light surfaces | Verified by test assertions | Base `#f6f1e8`, raised `#fbf7ef`/`#fdfaf4`/`#fffdf9`, sidebar `#f0e9da`; every surface stays warm (`r > b`) and below full-white luminance. |
+| Light artwork | Derived and inspected | `art/hero-light.webp`, `art/hero-wide-light.webp`, `art/seabed-light.webp` and `icon-light.png` were reviewed as images: a watercolor-like ink print on warm paper, with the moon and rim highlights warmed rather than inverted. |
+| Appearance handling | Verified by unit test | No `setTheme` call, no `theme/change` listener; Light, Dark and System all resolve through the host. |
+| Light hero and chat layout | Verified in an isolated Chromium fixture | The fixture loads the real `client.js` through the module-loader contract, applies the light token half inline the way the DSH presenter does, and renders the hero, brand mark, composer halo, transcript and chat artwork at 1440 × 900. The artwork paper matches `--dsw-alias-bg-base` exactly, so the scene has no visible frame around it, and only the light artwork paints. The dark pair was re-rendered with the same fixture and is unchanged. |
+| Light in the DSH shell | **Not reviewed live** | Needs the shell capture described in the procedure above. |
+| Halo, caret, selection and focus ring in Light | CSS verified; not captured | Scheme-scoped variables; light uses ink-cobalt edge, `#2f55cc` caret and low-alpha cobalt selection. |
+| Code blocks, diffs, JSON tree, charts, settings, onboarding in Light | Contrast verified; not captured | Palette values are asserted, visual density is not. |
+| macOS, Linux, DSH Web in Light | Not verified | The macOS glass tokens have light values but were not reviewed on macOS. |

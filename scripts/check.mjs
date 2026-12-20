@@ -29,7 +29,7 @@ for (const [subpath, target] of Object.entries(pkg.exports)) {
   }
 }
 
-const requiredFiles = ['index.js', 'client.js', 'cordis.patch.yml', 'icon.png', 'art/hero.webp', 'art/hero-wide.webp', 'art/seabed.webp', 'docs/preview.webp', 'docs/chat-preview.webp', 'docs/seabed-preview.webp', 'docs/visual-qa.md', 'docs/artwork.md', 'docs/ultrawide.md', 'README.md', 'LICENSE', 'locale/en.json'];
+const requiredFiles = ['index.js', 'client.js', 'cordis.patch.yml', 'icon.png', 'icon-light.png', 'art/hero.webp', 'art/hero-wide.webp', 'art/seabed.webp', 'art/hero-light.webp', 'art/hero-wide-light.webp', 'art/seabed-light.webp', 'docs/preview.webp', 'docs/chat-preview.webp', 'docs/seabed-preview.webp', 'docs/visual-qa.md', 'docs/artwork.md', 'docs/ultrawide.md', 'README.md', 'LICENSE', 'locale/en.json', 'scripts/light-art.py', 'scripts/embed-art.mjs'];
 for (const file of requiredFiles) assert.ok(existsSync(path.join(ROOT, file)), `required file ${file}`);
 for (const entry of pkg.files) {
   if (entry.includes('*')) {
@@ -60,6 +60,7 @@ assert.ok(!/\bimport\s|\bexport\s+(function|const|default)/.test(client), 'clien
 assert.ok(!/https?:\/\//.test(client), 'client makes no external references');
 assert.ok(!/setInterval|setTimeout|requestAnimationFrame|fetch\(|WebSocket|XMLHttpRequest|localStorage/.test(client));
 assert.ok(!/sessionStorage|location\.reload/.test(client), 'no reload or debug hooks');
+assert.ok(!/setTheme/.test(client), 'the theme never writes the Appearance preference');
 
 const icon = readFileSync(path.join(ROOT, 'icon.png'));
 const iconBytes = icon.length;
@@ -68,6 +69,13 @@ assert.deepEqual([...icon.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 
 assert.equal(icon.readUInt32BE(16), 512, 'icon width');
 assert.equal(icon.readUInt32BE(20), 512, 'icon height');
 assert.equal(icon[25], 6, 'icon has an alpha channel');
+
+const iconLight = readFileSync(path.join(ROOT, 'icon-light.png'));
+assert.ok(iconLight.length <= 256 * 1024, 'light plugin icon within DSH 256 KiB limit');
+assert.deepEqual([...iconLight.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'light icon is a PNG');
+assert.equal(iconLight.readUInt32BE(16), 512, 'light icon width');
+assert.equal(iconLight.readUInt32BE(20), 512, 'light icon height');
+assert.equal(iconLight[25], 6, 'light icon has an alpha channel');
 
 const hero = readFileSync(path.join(ROOT, 'art/hero.webp'));
 assert.equal(hero.subarray(0, 4).toString('ascii'), 'RIFF');
@@ -79,6 +87,16 @@ assert.equal(heroWide.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(heroWide.subarray(8, 12).toString('ascii'), 'WEBP');
 assert.ok(heroWide.length < 300 * 1024, 'ultrawide hero artwork is a compact web asset');
 
+const heroLight = readFileSync(path.join(ROOT, 'art/hero-light.webp'));
+assert.equal(heroLight.subarray(0, 4).toString('ascii'), 'RIFF');
+assert.equal(heroLight.subarray(8, 12).toString('ascii'), 'WEBP');
+assert.ok(heroLight.length < 300 * 1024, 'light hero artwork is a compact web asset');
+
+const heroWideLight = readFileSync(path.join(ROOT, 'art/hero-wide-light.webp'));
+assert.equal(heroWideLight.subarray(0, 4).toString('ascii'), 'RIFF');
+assert.equal(heroWideLight.subarray(8, 12).toString('ascii'), 'WEBP');
+assert.ok(heroWideLight.length < 300 * 1024, 'light ultrawide hero artwork is a compact web asset');
+
 const seabed = readFileSync(path.join(ROOT, 'art/seabed.webp'));
 assert.equal(seabed.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(seabed.subarray(8, 12).toString('ascii'), 'WEBP');
@@ -88,6 +106,16 @@ assert.ok(seabed.includes(Buffer.from('ALPH')), 'seabed artwork carries a dedica
 assert.equal(seabed.readUIntLE(24, 3) + 1, 1983, 'seabed canvas width');
 assert.equal(seabed.readUIntLE(27, 3) + 1, 793, 'seabed canvas height');
 assert.ok(seabed.length > 64 * 1024 && seabed.length < 300 * 1024, 'seabed artwork is a compact transparent web asset');
+
+const seabedLight = readFileSync(path.join(ROOT, 'art/seabed-light.webp'));
+assert.equal(seabedLight.subarray(0, 4).toString('ascii'), 'RIFF');
+assert.equal(seabedLight.subarray(8, 12).toString('ascii'), 'WEBP');
+assert.equal(seabedLight.subarray(12, 16).toString('ascii'), 'VP8X', 'light seabed uses the extended WebP container');
+assert.ok((seabedLight[20] & 0x10) === 0x10, 'light seabed VP8X flags include alpha');
+assert.ok(seabedLight.includes(Buffer.from('ALPH')), 'light seabed artwork carries a dedicated alpha payload');
+assert.equal(seabedLight.readUIntLE(24, 3) + 1, 1983, 'light seabed canvas width');
+assert.equal(seabedLight.readUIntLE(27, 3) + 1, 793, 'light seabed canvas height');
+assert.ok(seabedLight.length > 32 * 1024 && seabedLight.length < 300 * 1024, 'light seabed artwork is a compact transparent web asset');
 
 const preview = readFileSync(path.join(ROOT, 'docs/preview.webp'));
 assert.equal(preview.subarray(0, 4).toString('ascii'), 'RIFF');
@@ -113,11 +141,23 @@ const embeddedHero = client.match(/const HERO_IMAGE = "(data:image\/webp;base64,
 const embeddedHeroWide = client.match(/const HERO_WIDE_IMAGE = "(data:image\/webp;base64,[A-Za-z0-9+/=]+)"/);
 const embeddedIcon = client.match(/const ICON_IMAGE = "(data:image\/png;base64,[A-Za-z0-9+/=]+)"/);
 const embeddedSeabed = client.match(/const SEABED_IMAGE = "(data:image\/webp;base64,[A-Za-z0-9+/=]+)"/);
-assert.ok(embeddedHero && embeddedHeroWide && embeddedIcon && embeddedSeabed, 'artwork is embedded as data URLs');
+const embeddedHeroLight = client.match(/const HERO_IMAGE_LIGHT = "(data:image\/webp;base64,[A-Za-z0-9+/=]+)"/);
+const embeddedHeroWideLight = client.match(/const HERO_WIDE_IMAGE_LIGHT = "(data:image\/webp;base64,[A-Za-z0-9+/=]+)"/);
+const embeddedIconLight = client.match(/const ICON_IMAGE_LIGHT = "(data:image\/png;base64,[A-Za-z0-9+/=]+)"/);
+const embeddedSeabedLight = client.match(/const SEABED_IMAGE_LIGHT = "(data:image\/webp;base64,[A-Za-z0-9+/=]+)"/);
+assert.ok(
+  embeddedHero && embeddedHeroWide && embeddedIcon && embeddedSeabed
+  && embeddedHeroLight && embeddedHeroWideLight && embeddedIconLight && embeddedSeabedLight,
+  'both artwork sets are embedded as data URLs',
+);
 assert.deepEqual(Buffer.from(embeddedHero[1].split(',')[1], 'base64'), hero, 'embedded hero matches art/hero.webp');
 assert.deepEqual(Buffer.from(embeddedHeroWide[1].split(',')[1], 'base64'), heroWide, 'embedded ultrawide hero matches art/hero-wide.webp');
 assert.deepEqual(Buffer.from(embeddedIcon[1].split(',')[1], 'base64'), icon, 'embedded icon matches icon.png');
 assert.deepEqual(Buffer.from(embeddedSeabed[1].split(',')[1], 'base64'), seabed, 'embedded seabed matches art/seabed.webp');
+assert.deepEqual(Buffer.from(embeddedHeroLight[1].split(',')[1], 'base64'), heroLight, 'embedded light hero matches art/hero-light.webp');
+assert.deepEqual(Buffer.from(embeddedHeroWideLight[1].split(',')[1], 'base64'), heroWideLight, 'embedded light ultrawide hero matches art/hero-wide-light.webp');
+assert.deepEqual(Buffer.from(embeddedIconLight[1].split(',')[1], 'base64'), iconLight, 'embedded light icon matches icon-light.png');
+assert.deepEqual(Buffer.from(embeddedSeabedLight[1].split(',')[1], 'base64'), seabedLight, 'embedded light seabed matches art/seabed-light.webp');
 
 const meta = JSON.parse(read('locale/en.json')).meta;
 assert.ok(meta.title.length > 0 && meta.description.length > 40, 'plugin display metadata is present');

@@ -2,6 +2,30 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.8.0] - 2026-12-20
+
+### Added
+
+- Light scheme: a complete warm-paper palette for every overridden token (base `#f6f1e8`, raised surfaces up to `#fffdf9`, ink text, deep cobalt accents, lowered highlights). No light surface reaches pure white, so large areas keep a low glare level on an OLED panel, and the whole ramp stays warm instead of drifting to neutral grey.
+- Light artwork set derived from the dark artwork by `scripts/light-art.py`: the hero, the ultrawide hero, the transparent chat layer and the emblem are printed as ink on warm paper. The derivation is deterministic and documented, so the light set can be regenerated when the dark art changes.
+- `scripts/embed-art.mjs`, the single supported way to write the eight data URLs into `client.js`; `scripts/check.mjs` now verifies all eight embedded payloads against their files.
+- A universal compatibility layer in place of the per-plugin bridge: `accent-color`, `dialog::backdrop` and `mark` for any plugin surface, on top of a token set that is complete in both schemes.
+
+### Changed
+
+- The theme follows the DSH Appearance setting. It no longer forces and persists the Dark preference, no longer reacts to `theme/change`, and no longer writes the preference at all; Light, Dark and System now resolve through the host.
+- The palette layer still uses one `overrideTokens` call, but each token now carries a real light value instead of mirroring its dark value.
+- The composer halo, caret, text selection and focus ring read scheme-scoped custom properties, so the light scheme gets an ink-cobalt edge instead of a dark-room glow. The focused caret and selection in light use `#2f55cc` and low-alpha cobalt.
+- The artwork switch is CSS-only: both sets stay mounted and the `body[data-ds-dark-theme]` attribute the host maintains decides which one paints, so no extra render or listener is added.
+
+### Fixed
+
+- Light-scheme readability: label, syntax, diff, tooltip and toast pairs are asserted against WCAG AA in both palettes rather than only in the dark one.
+
+### Removed
+
+- The Free Search `1.2.2` palette bridge. It was scoped to one plugin's class names and could not follow a second scheme; plugin CSS that hardcodes colors is not recolored by the theme, and the README now says so.
+
 ## [1.7.2] - 2026-12-20
 
 ### Fixed
