@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.7.0] - 2026-12-20
+
+### Changed
+
+- Package renamed from `dsh-abyssal-whale` to `@thestreamcode/dsh-abyssal-whale` so the theme shares the scope of the other TheStreamCode DSH plugins. The published code is the 1.6.2 code; only the package name, the Cordis module name and the Client module id changed. The unscoped package is deprecated and no longer receives updates.
+- The publish workflow reads the package name from `package.json` instead of hardcoding it.
+
 ## [1.6.2] - 2026-12-20
 
 ### Fixed

@@ -1,9 +1,9 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-abyssal-whale',
+    id: '@thestreamcode/dsh-abyssal-whale',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
-    const SOURCE = 'dsh-abyssal-whale';
+    const SOURCE = '@thestreamcode/dsh-abyssal-whale';
     const STYLE_ID = 'dsh-abyssal-whale-style';
 
     // Public DSH colour tokens, versioned against 0.3.0-rc.4. The light half

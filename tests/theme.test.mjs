@@ -146,7 +146,7 @@ function contrast(a, b) {
 
 test('the client artifact uses the DSH module-loader contract', () => {
   const { definition, plugin } = run();
-  assert.equal(definition.id, 'dsh-abyssal-whale');
+  assert.equal(definition.id, '@thestreamcode/dsh-abyssal-whale');
   assert.equal(typeof definition.factory, 'function');
   assert.deepEqual([...plugin.inject], ['slots', 'theme']);
   assert.equal(typeof plugin.apply, 'function');
@@ -156,7 +156,7 @@ test('applying registers one complete, scheme-paired palette layer', () => {
   const { state } = run();
   assert.equal(state.tokenCalls.length, 1);
   const { source, tokens } = state.tokenCalls[0];
-  assert.equal(source, 'dsh-abyssal-whale');
+  assert.equal(source, '@thestreamcode/dsh-abyssal-whale');
   const names = Object.keys(tokens);
   assert.ok(names.length >= 160, `expected a full token set, got ${names.length}`);
   for (const token of UPSTREAM.tokens) assert.ok(token in tokens, `covers ${token}`);

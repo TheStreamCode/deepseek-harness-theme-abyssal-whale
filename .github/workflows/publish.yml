@@ -51,9 +51,10 @@ jobs:
       - name: Publish if this version is not already on npm
         shell: bash
         run: |
+          NAME="$(node -p "require('./package.json').name")"
           VERSION="$(node -p "require('./package.json').version")"
-          if npm view "dsh-abyssal-whale@${VERSION}" version >/dev/null 2>&1; then
-            echo "dsh-abyssal-whale@${VERSION} is already published; skipping."
+          if npm view "${NAME}@${VERSION}" version >/dev/null 2>&1; then
+            echo "${NAME}@${VERSION} is already published; skipping."
             exit 0
           fi
           npm publish --access public --provenance

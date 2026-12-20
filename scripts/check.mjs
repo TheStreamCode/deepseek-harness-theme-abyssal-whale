@@ -7,7 +7,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => readFileSync(path.join(ROOT, file), 'utf8');
 const pkg = JSON.parse(read('package.json'));
 
-assert.equal(pkg.name, 'dsh-abyssal-whale');
+assert.equal(pkg.name, '@thestreamcode/dsh-abyssal-whale');
 assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
 assert.equal(pkg.type, 'module');
 assert.equal(pkg.license, 'MIT');
@@ -44,11 +44,11 @@ for (const entry of pkg.files) {
 const patch = read('cordis.patch.yml');
 assert.match(patch, /^- insert:\s*$/m);
 assert.match(patch, /^\s+- id: abyssal-whale\s*$/m);
-assert.match(patch, /^\s+name: dsh-abyssal-whale\s*$/m);
+assert.match(patch, /^\s+name: '@thestreamcode\/dsh-abyssal-whale'\s*$/m);
 
 const client = read('client.js');
 assert.equal((client.match(/window\.__ModuleLoader__\.load\(/g) ?? []).length, 1);
-assert.ok(client.includes("id: 'dsh-abyssal-whale'"));
+assert.ok(client.includes("id: '@thestreamcode/dsh-abyssal-whale'"));
 assert.ok(!/from ['"]@deepseek-ai\//.test(client), 'no direct Harness package imports');
 assert.ok(!/\bimport\s|\bexport\s+(function|const|default)/.test(client), 'client artifact has no ESM syntax');
 assert.ok(!/https?:\/\//.test(client), 'client makes no external references');
