@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.6.2] - 2026-12-20
 
 ### Fixed
 
@@ -110,7 +110,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Original static whale scene on the blank home, matching hero mark and transparent plugin icon, embedded in the bundle with no runtime requests.
 - Node test suite, manifest and asset checks, GitHub Actions CI, screenshots and installation documentation.
 
-[Unreleased]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/compare/v1.6.1...HEAD
+[1.6.2]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/compare/v1.6.1...v1.6.2
 [1.6.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.6.0
 [1.5.1]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.5.1
 [1.5.0]: https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases/tag/v1.5.0
