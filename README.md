@@ -26,13 +26,13 @@ Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no n
 
 | | |
 | --- | --- |
-| Package | `@thestreamcode/dsh-abyssal-whale` 1.8.0 |
+| Package | `@thestreamcode/dsh-abyssal-whale` 1.8.1 |
 | Distribution | npm (`@thestreamcode/dsh-abyssal-whale`), with GitHub and tarball fallbacks |
 | Type | DeepSeek Harness theme plugin bundle (Client UI + no-op Host seat) |
 | Style | Static pixel art, Light and Dark, follows the DSH Appearance setting |
 | Dark scheme | True black `#000000`, OLED-first, cobalt glow |
 | Light scheme | Warm paper surfaces, sea-glass ink, no pure white, no glow |
-| Compatibility audited | DSH `0.3.0-rc.4` Desktop on Windows 11 (static contract audit; live visual review pending) |
+| Compatibility audited | DSH `0.3.0-rc.4` on Windows 11: static contract audit and a live Web review at 1024–2860 px; Desktop visual review pending |
 | Runtime dependencies | None |
 | Network calls | None |
 
@@ -46,7 +46,7 @@ Nothing moves on its own. No canvas or WebGL loop runs, and the theme makes no n
 - Container-aware placement for the chat artwork: a full Chat pane keeps the side composition, while a narrower or split pane moves a lower-opacity version above the composer. Reduced-transparency preferences hide it, and increased-contrast preferences soften it. The stock bottom fade is removed while this layer is active, so the artwork reaches the composer edge; the composer card stays opaque.
 - A soft, static halo around the composer on the blank new-session screen and active Chat views only; standalone non-chat views and embedded conversations keep the host composer surface. It follows the card, brightens slightly when the field has focus, and is hidden for reduced transparency. Increased contrast replaces it with a solid outline. The halo, caret, selection and focus ring read scheme-scoped variables, so the light scheme gets a quiet warm-cobalt outline instead of a dark-room glow.
 - A universal compatibility layer instead of a per-plugin bridge: every `--dsw-*` token is complete in both schemes, so any plugin that consumes DSH tokens follows the theme, and the theme only sets host defaults a plugin page would inherit anyway (`accent-color` for native controls, `dialog::backdrop`, `mark`). Plugin CSS that hardcodes its own colors is not recolored by magic; there is no selector that can reach it.
-- Native DSH typography, spacing and control placement are left intact. The theme changes color, adds its illustrations and a small composer halo, and strengthens composer focus states.
+- Native DSH typography, spacing and control placement are mostly left intact. The theme changes color, adds its illustrations and a small composer halo, caps chat prose at `78ch`, gives Markdown tables a header band, and strengthens composer focus states.
 
 ![The transparent chat artwork shown on pure black](docs/seabed-preview.webp)
 
@@ -98,7 +98,7 @@ Pinning the full 40-character commit makes the installation reproducible, but Gi
 
 ### From a release
 
-Download `thestreamcode-dsh-abyssal-whale-1.8.0.tgz` from [Releases](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases), extract it, and point **Add plugin** at the extracted `package` folder. A local clone of this repository can be selected the same way. Tarball and local-folder installs are not updatable through the Versions section.
+Download `thestreamcode-dsh-abyssal-whale-1.8.1.tgz` from [Releases](https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale/releases), extract it, and point **Add plugin** at the extracted `package` folder. A local clone of this repository can be selected the same way. Tarball and local-folder installs are not updatable through the Versions section.
 
 The bundle has no runtime dependencies and no build step. It is installed and enabled by DSH but remains a normal third-party theme plugin: it makes no calls to any external service.
 
@@ -136,7 +136,7 @@ Light: warm paper, ink text and low-glare highlights. No surface reaches `#fffff
 | Role | Color |
 | --- | --- |
 | Base, raised surfaces, sidebar | `#f6f1e8`, `#fbf7ef`/`#fdfaf4`/`#fffdf9`, `#f0e9da` |
-| Inset fields and code | `#efe8da`, `#f4eee2` |
+| Inset fields and code | `#efe8da` for fields and code blocks, `#f1eadc` for inline code, `#e7decd` for the code banner |
 | Primary, secondary, tertiary, dimmed text | `#1d2b30`, `#44536a`, `#55647a`, `#54636f` |
 | Sea-glass accent, links, deep accents | `#2f6f72`, `#24565a`, `#1f5a5e` |
 | Success, warning (sand/gold), error, done | `#1b7a4e`, `#8a5a12`, `#a72a3b`, `#6b4fc8` |

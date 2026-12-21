@@ -326,8 +326,8 @@ window.__ModuleLoader__.load({
 
       // Markdown and code surfaces
       '--dsw-alias-markdown-citation': '#f2ebde',
-      '--dsw-alias-markdown-code-block-banner': '#f0e8da',
-      '--dsw-alias-markdown-code-block': '#f4eee2',
+      '--dsw-alias-markdown-code-block-banner': '#e7decd',
+      '--dsw-alias-markdown-code-block': '#efe8da',
       '--dsw-alias-markdown-code-segment-selected': '#ede5d6',
       '--dsw-alias-markdown-code-segment-unselected': '#f7f2e8',
       '--dsw-alias-markdown-inline-code': '#f1eadc',
@@ -374,8 +374,8 @@ window.__ModuleLoader__.load({
       '--dsw-alias-trajectory-accent': '#2f6f72',
 
       // Composer, sidebar, selectors and menus
-      '--dsw-specific-bubble-highlight': '#dcebe7',
-      '--dsw-specific-bubble': '#e7efec',
+      '--dsw-specific-bubble-highlight': '#c6dbd3',
+      '--dsw-specific-bubble': '#dce9e3',
       '--dsw-specific-file-upload-track': 'rgba(24, 35, 47, 0.07)',
       '--dsw-specific-guide-hero': '#ede5d7',
       '--dsw-specific-sidebar-right-flash': '#2f6f72',
@@ -401,7 +401,7 @@ window.__ModuleLoader__.load({
 
       // Syntax highlighting (same custom-property contract as DSH's Shiki sheet)
       '--shiki-foreground': '#1d2b30',
-      '--shiki-background': '#f4eee2',
+      '--shiki-background': '#efe8da',
       '--shiki-token-constant': '#2c4fa8',
       '--shiki-token-string': '#1b6b4a',
       '--shiki-token-comment': '#586677',
@@ -573,12 +573,33 @@ ${composerGlow(' button:focus-visible')} {
 ${composerGlow(' button:hover:not(:disabled)')} {
   filter: brightness(1.08);
 }
+/* The idle send button is the primary control with aria-busy="false"; its
+   saturated fill still reads as an active action at 40% opacity on black. */
+body [data-composer-card] button[aria-busy="false"]:disabled {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-dimmed);
+  opacity: 1;
+}
 [data-composer-input] {
   caret-color: var(--dsh-aw-caret);
 }
 ::selection {
   background: var(--dsh-aw-selection);
   color: var(--dsh-aw-selection-ink);
+}
+/* The light user bubble stays soft; a hairline keeps its edge visible on the
+   warm paper without changing the bubble box. */
+body:not([data-ds-dark-theme]) [data-message-bubble] {
+  outline: 1px solid var(--dsw-specific-bubble-highlight);
+  outline-offset: -1px;
+}
+/* A faint header band keeps Markdown tables scannable against the artwork. */
+body [data-chat-flow] table thead th {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+/* Cap prose only: tables, code and images keep the full transcript column. */
+body [data-chat-flow] :is(p, li) {
+  max-width: 78ch;
 }
 .dsh-aw-seabed {
   position: absolute;
@@ -659,17 +680,31 @@ body:not([data-ds-dark-theme]) .dsh-aw-mark-dark {
     bottom: 150px;
     opacity: 0.48;
   }
+  /* Light paper is brighter than the black canvas, so the compact band needs
+     to sit lower and quieter to stay behind the transcript, not under it. */
+  body:not([data-ds-dark-theme]) .dsh-aw-seabed {
+    bottom: 118px;
+    opacity: 0.32;
+  }
 }
 @container (max-width: 520px) {
   .dsh-aw-seabed {
     bottom: 148px;
     opacity: 0.42;
   }
+  body:not([data-ds-dark-theme]) .dsh-aw-seabed {
+    bottom: 116px;
+    opacity: 0.30;
+  }
 }
 @container (min-width: 1867px) and (min-aspect-ratio: 195/100) and (max-aspect-ratio: 5/2) {
   .dsh-aw-seabed {
     width: 100%;
   }
+}
+/* Settings section headers sit one step above tertiary for a clearer scan. */
+body [data-shortcut-modal="settings"] h3 {
+  color: var(--dsw-alias-label-secondary);
 }
 @media (prefers-reduced-transparency: reduce) {
   .dsh-aw-seabed {

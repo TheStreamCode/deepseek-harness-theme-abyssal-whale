@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.8.1] - 2026-12-21
+
+### Fixed
+
+- Light scheme user messages: the bubble fill moved from `#e7efec` to `#dce9e3` and the highlight to `#c6dbd3`, plus a hairline outline. The bubble edge is now visible on the warm paper without changing its box.
+- Light scheme code: the code block and Shiki background moved from `#f4eee2` to `#efe8da`, and the banner to `#e7decd`. The code surface is now distinct from the `#f6f1e8` page instead of blending into it.
+- Compact chat artwork in Light: below 920 px the seabed now sits at `bottom: 118px` with `opacity: 0.32` (116 px and 0.30 below 520 px), so it stays behind the transcript and action row instead of under them. Dark keeps the previous 0.48/150 px treatment.
+- Idle send button in Dark: `[data-composer-card] button[aria-busy="false"]:disabled` now uses the neutral interactive fill and the dimmed label instead of a saturated blue at 40% opacity.
+
+### Changed
+
+- Chat Markdown tables get a faint header band through `--dsw-alias-interactive-bg-hover`, which keeps the header scannable over the artwork.
+- Chat prose is capped at `78ch` for paragraphs and list items; tables, code blocks and images keep the full transcript column.
+- Settings section headers use `--dsw-alias-label-secondary` instead of the dimmer tertiary label.
+
+### Verification
+
+- 19 automated tests pass, including the light/dark palette, contrast, syntax, artwork, cleanup and the new review refinements.
+- Live light/dark review on DSH `0.3.0-rc.4` Web at 1360 × 850, 1024 × 768 and 2860 × 1466, with a local mock model for a controlled Markdown transcript. The Desktop window review remains pending.
+
 ## [1.8.0] - 2026-12-20
 
 ### Added

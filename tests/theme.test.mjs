@@ -353,7 +353,7 @@ test('chat-only composer overrides do not leak into embedded conversations or no
   const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const glowRules = [...withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .map(([, selector, body]) => ({ selector: selector.trim(), body }))
-    .filter(rule => rule.selector.includes('[data-composer-card]'));
+    .filter(rule => rule.selector.includes('[data-composer-card]') && !rule.selector.includes('[aria-busy'));
   assert.equal(glowRules.length, 8, 'base, focus, hover, focus-visible and three accessibility glow rules');
   for (const { selector } of glowRules) {
     for (const part of selector.split(',')) {
@@ -406,6 +406,32 @@ test('the compatibility layer is universal instead of plugin-specific', () => {
   assert.doesNotMatch(css, /\.dshfs-|\.dsfs-act-|dsh-free-search/, 'no per-plugin bridge ships any more');
   assert.doesNotMatch(css, /!important/, 'the layer never forces a declaration');
   assert.doesNotMatch(css, /prefers-color-scheme/, 'scheme selection comes from the host attribute, not a media query');
+});
+
+test('the light/dark review refinements are wired to the reviewed surfaces', () => {
+  const { state } = run();
+  const css = state.styleElements[0].textContent;
+  assert.match(
+    css,
+    /body \[data-composer-card\] button\[aria-busy="false"\]:disabled \{\s*background: var\(--dsw-alias-interactive-bg-hover\);\s*color: var\(--dsw-alias-label-dimmed\);\s*opacity: 1;/,
+    'the idle send button gets a neutral disabled fill',
+  );
+  assert.match(css, /body \[data-chat-flow\] table thead th \{\s*background: var\(--dsw-alias-interactive-bg-hover\);\s*\}/, 'chat table headers get a scan band');
+  assert.match(css, /body \[data-chat-flow\] :is\(p, li\) \{\s*max-width: 78ch;\s*\}/, 'prose is capped without touching tables and code');
+  assert.match(
+    css,
+    /body:not\(\[data-ds-dark-theme\]\) \[data-message-bubble\] \{\s*outline: 1px solid var\(--dsw-specific-bubble-highlight\);\s*outline-offset: -1px;\s*\}/,
+    'the light bubble gets a hairline edge',
+  );
+  assert.match(css, /body \[data-shortcut-modal="settings"\] h3 \{\s*color: var\(--dsw-alias-label-secondary\);\s*\}/, 'settings section headers step up to secondary');
+  assert.match(css, /body:not\(\[data-ds-dark-theme\]\) \.dsh-aw-seabed \{\s*bottom: 118px;\s*opacity: 0\.32;\s*\}/, 'the light compact seabed sits lower and quieter');
+
+  const tokens = schemeTokens(state, 'light');
+  assert.equal(tokens['--dsw-specific-bubble'], '#dce9e3');
+  assert.equal(tokens['--dsw-specific-bubble-highlight'], '#c6dbd3');
+  assert.equal(tokens['--dsw-alias-markdown-code-block'], '#efe8da');
+  assert.equal(tokens['--dsw-alias-markdown-code-block-banner'], '#e7decd');
+  assert.equal(tokens['--shiki-background'], '#efe8da');
 });
 
 test('disposal removes the styles, palette layer and slot contributions', () => {
