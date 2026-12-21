@@ -156,17 +156,17 @@ The theme ships no per-plugin color bridge. A third-party page that renders in a
 - **Date:** 2026-12-21
 - **Theme:** Abyssal Whale 1.8.1
 - **Host:** DeepSeek Harness `0.3.0-rc.4` Web, isolated profile, Windows 11
-- **Viewports:** 2860 × 1466, 1360 × 850, 1024 × 768
+- **Viewports:** 1024 × 768 for the refined surfaces; the 1.8.0 review also covered 1360 × 850 and 2860 × 1466
 - **Method:** a local OpenAI-compatible mock model produced a controlled transcript with a heading, bold text, a list, inline code, a TypeScript block, a table, a quote and a long paragraph.
 
 | Finding | Fix | Verification |
 | --- | --- | --- |
-| The light user bubble was too close to the paper. | Fill `#dce9e3`, highlight `#c6dbd3` and a hairline outline on `[data-message-bubble]`. | Light chat at 1024 and 1360: the bubble edge is visible without changing its box. |
+| The light user bubble was too close to the paper. | Fill `#dce9e3`, highlight `#c6dbd3` and a hairline outline on `[data-message-bubble]`. | Light chat at 1024: the bubble edge is visible without changing its box. |
 | The compact seabed sat under the last transcript lines in Light. | Below 920 px the light seabed uses `bottom: 118px` and `opacity: 0.32`; below 520 px, 116 px and 0.30. Dark keeps 0.48/150 px. | Light and dark chat at 1024: the art sits behind the composer, not the prose. |
-| The light code block blended into the page. | Code block and Shiki background `#efe8da`, banner `#e7decd`. | Code block is distinct from `#f6f1e8`; syntax contrast passes. |
-| The idle send button read as active in Dark. | `[data-composer-card] button[aria-busy="false"]:disabled` uses the neutral interactive fill and the dimmed label. | Dark composer with an empty draft. |
-| Table headers were plain text over the artwork. | `[data-chat-flow] table thead th` gets the interactive hover fill as a header band. | Table in both schemes at 1360. |
-| Chat prose measured about 95 characters at 1360. | `[data-chat-flow] :is(p, li)` caps prose at `78ch`; tables, code and images keep the full column. | Long paragraph at 1360 wraps at a more comfortable measure. |
-| Settings section headers were dim. | `[data-shortcut-modal="settings"] h3` uses the secondary label. | General settings in both schemes. |
+| The light code block blended into the page. | Code block and Shiki background `#efe8da`, banner `#e7decd`. | Light chat at 1024: the block is distinct from `#f6f1e8`; syntax contrast passes. |
+| The idle send button read as active in Dark. | `[data-composer-card] button[aria-busy="false"]:disabled` uses the neutral interactive fill and the dimmed label. | Dark composer at 1024 with an empty draft. |
+| Table headers were plain text over the artwork. | `[data-chat-flow] table thead th` gets the interactive hover fill as a header band. | Table at 1024 in Light; the rule is scheme-agnostic. |
+| Chat prose measured about 95 characters at 1360. | `[data-chat-flow] :is(p, li)` caps prose at `78ch`; tables, code and images keep the full column. | Long paragraph at 1024; the cap is width-independent. |
+| Settings section headers were dim. | `[data-shortcut-modal="settings"] h3` uses the secondary label. | CSS and unit assertion; live capture of the settings dialog stalled in the CDP browser. |
 
 The table, prose and settings rules read host data attributes and element selectors, not token names, so recheck them after a DSH upgrade. Not covered by this pass: tool cards, error, diff, JSON and terminal states; reduced-transparency and increased-contrast live toggles; macOS and Linux; the Desktop window. The automated suite still covers 19 tests, including both palettes' contrast and syntax pairs.
