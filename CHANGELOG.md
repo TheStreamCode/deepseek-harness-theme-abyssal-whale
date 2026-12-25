@@ -17,11 +17,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Chat prose is capped at `78ch` for paragraphs and list items; tables, code blocks and images keep the full transcript column.
 - Settings section headers use `--dsw-alias-label-secondary` instead of the dimmer tertiary label.
 
-### Verification
-
-- 19 automated tests pass, including the light/dark palette, contrast, syntax, artwork, cleanup and the new review refinements.
-- Live light/dark review on DSH `0.3.0-rc.4` Web at 1360 × 850, 1024 × 768 and 2860 × 1466, with a local mock model for a controlled Markdown transcript. The Desktop window review remains pending.
-
 ## [1.8.0] - 2026-12-20
 
 ### Added

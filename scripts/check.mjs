@@ -29,7 +29,7 @@ for (const [subpath, target] of Object.entries(pkg.exports)) {
   }
 }
 
-const requiredFiles = ['index.js', 'client.js', 'cordis.patch.yml', 'icon.png', 'icon-light.png', 'art/hero.webp', 'art/hero-wide.webp', 'art/seabed.webp', 'art/hero-light.webp', 'art/hero-wide-light.webp', 'art/seabed-light.webp', 'docs/preview.webp', 'docs/chat-preview.webp', 'docs/preview-light.webp', 'docs/chat-preview-light.webp', 'docs/seabed-preview.webp', 'docs/visual-qa.md', 'docs/artwork.md', 'docs/ultrawide.md', 'README.md', 'LICENSE', 'locale/en.json', 'scripts/light-art.py', 'scripts/embed-art.mjs'];
+const requiredFiles = ['index.js', 'client.js', 'cordis.patch.yml', 'icon.png', 'icon-light.png', 'art/hero.webp', 'art/hero-wide.webp', 'art/seabed.webp', 'art/hero-light.webp', 'art/hero-wide-light.webp', 'art/seabed-light.webp', 'docs/preview.webp', 'docs/chat-preview.webp', 'docs/preview-light.webp', 'docs/chat-preview-light.webp', 'docs/seabed-preview.webp', 'docs/visual-qa.md', 'docs/artwork.md', 'docs/ultrawide.md', 'docs/GUIDE.md', 'README.md', 'LICENSE', 'CODE_OF_CONDUCT.md', 'SUPPORT.md', 'AGENTS.md', 'TRADEMARKS.md', '.editorconfig', '.github/CODEOWNERS', '.github/FUNDING.yml', '.github/PULL_REQUEST_TEMPLATE.md', '.github/ISSUE_TEMPLATE/feature_request.yml', 'locale/en.json', 'scripts/light-art.py', 'scripts/embed-art.mjs'];
 for (const file of requiredFiles) assert.ok(existsSync(path.join(ROOT, file)), `required file ${file}`);
 for (const entry of pkg.files) {
   if (entry.includes('*')) {
@@ -117,29 +117,30 @@ assert.equal(seabedLight.readUIntLE(24, 3) + 1, 1983, 'light seabed canvas width
 assert.equal(seabedLight.readUIntLE(27, 3) + 1, 793, 'light seabed canvas height');
 assert.ok(seabedLight.length > 32 * 1024 && seabedLight.length < 300 * 1024, 'light seabed artwork is a compact transparent web asset');
 
+const guide = read('docs/GUIDE.md');
 const preview = readFileSync(path.join(ROOT, 'docs/preview.webp'));
 assert.equal(preview.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(preview.subarray(8, 12).toString('ascii'), 'WEBP');
 assert.ok(preview.length > 20 * 1024 && preview.length < 1024 * 1024, 'README home preview is a compact illustrative screenshot');
-assert.match(read('README.md'), /^!\[Abyssal Whale applied to the DeepSeek Harness home screen\]\(docs\/preview\.webp\)$/m);
+assert.match(guide, /^!\[Abyssal Whale applied to the DeepSeek Harness home screen\]\(preview\.webp\)$/m);
 const chatPreview = readFileSync(path.join(ROOT, 'docs/chat-preview.webp'));
 assert.equal(chatPreview.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(chatPreview.subarray(8, 12).toString('ascii'), 'WEBP');
 assert.ok(chatPreview.length > 20 * 1024 && chatPreview.length < 1024 * 1024, 'README chat preview is a compact illustrative screenshot');
-assert.match(read('README.md'), /^!\[Abyssal Whale active chat preview with sample English content and a soft halo around the composer\]\(docs\/chat-preview\.webp\)$/m);
+assert.match(guide, /^!\[Abyssal Whale active chat preview with sample English content and a soft halo around the composer\]\(chat-preview\.webp\)$/m);
 const previewLight = readFileSync(path.join(ROOT, 'docs/preview-light.webp'));
 assert.equal(previewLight.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(previewLight.subarray(8, 12).toString('ascii'), 'WEBP');
 assert.equal(previewLight.readUInt32LE(4) + 8, previewLight.length, 'light home preview is a complete WebP container');
 assert.ok(previewLight.length > 20 * 1024 && previewLight.length < 1024 * 1024, 'README light home preview is a compact illustrative screenshot');
-assert.match(read('README.md'), /^!\[Abyssal Whale applied to the DeepSeek Harness home screen in the light scheme\]\(docs\/preview-light\.webp\)$/m);
+assert.match(guide, /^!\[Abyssal Whale applied to the DeepSeek Harness home screen in the light scheme\]\(preview-light\.webp\)$/m);
 const chatPreviewLight = readFileSync(path.join(ROOT, 'docs/chat-preview-light.webp'));
 assert.equal(chatPreviewLight.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(chatPreviewLight.subarray(8, 12).toString('ascii'), 'WEBP');
 assert.equal(chatPreviewLight.readUInt32LE(4) + 8, chatPreviewLight.length, 'light chat preview is a complete WebP container');
 assert.ok(chatPreviewLight.length > 20 * 1024 && chatPreviewLight.length < 1024 * 1024, 'README light chat preview is a compact illustrative screenshot');
-assert.match(read('README.md'), /^!\[Abyssal Whale light scheme in an active chat, with sea-glass artwork under the transcript\]\(docs\/chat-preview-light\.webp\)$/m);
-assert.match(read('README.md'), /All four previews are illustrative renders with sample English content\. No personal session names or messages are shown\./);
+assert.match(guide, /^!\[Abyssal Whale light scheme in an active chat, with sea-glass artwork under the transcript\]\(chat-preview-light\.webp\)$/m);
+assert.match(guide, /All four previews are illustrative renders with sample English content\. No personal session names or messages are shown\./);
 
 // Storefront metadata is repo-only (it is not part of the published tarball),
 // so nothing else would notice a declared image that no longer exists.
@@ -156,7 +157,7 @@ const seabedPreview = readFileSync(path.join(ROOT, 'docs/seabed-preview.webp'));
 assert.equal(seabedPreview.subarray(0, 4).toString('ascii'), 'RIFF');
 assert.equal(seabedPreview.subarray(8, 12).toString('ascii'), 'WEBP');
 assert.ok(seabedPreview.length > 8 * 1024 && seabedPreview.length < 512 * 1024, 'seabed preview is a compact asset');
-assert.match(read('README.md'), /^!\[The transparent chat artwork shown on pure black\]\(docs\/seabed-preview\.webp\)$/m);
+assert.match(guide, /^!\[The transparent chat artwork shown on pure black\]\(seabed-preview\.webp\)$/m);
 assert.match(read('README.md'), /\[docs\/visual-qa\.md\]\(docs\/visual-qa\.md\)/);
 assert.match(read('README.md'), /\[`docs\/artwork\.md`\]\(docs\/artwork\.md\)/);
 assert.match(read('README.md'), /\[`docs\/ultrawide\.md`\]\(docs\/ultrawide\.md\)/);
@@ -188,7 +189,17 @@ assert.ok(meta.title.length > 0 && meta.description.length > 40, 'plugin display
 assert.equal(meta.detail, undefined, 'the README is the detail document');
 
 const license = read('LICENSE');
-assert.match(license, /^MIT License\n\nCopyright \(c\) 2026 Michael Gasperini\n/);
+assert.match(license, /^MIT License\n\nCopyright \(c\) 2026 Michael Gasperini \(Mikesoft\)\n/);
+
+const readme = read('README.md');
+for (const heading of ['Install', 'Quick start', 'Features', 'Requirements and compatibility', 'Configuration', 'Privacy and security', 'Troubleshooting', 'Development', 'Support', 'Contributing', 'License']) {
+  assert.ok(readme.includes(`## ${heading}`), `README section: ${heading}`);
+}
+assert.ok(readme.includes('Maintained by Michael Gasperini (Mikesoft).'), 'README maintainer footer');
+assert.ok(readme.includes('docs/GUIDE.md'), 'README links the detailed guide');
+const readmeWords = readme.replace(/```[\s\S]*?```/g, ' ').split(/\s+/).filter(Boolean).length;
+assert.ok(readmeWords <= 1200, `README length ${readmeWords} words within 1200-word plugin limit`);
+assert.equal(read('.github/CODEOWNERS').trim(), '* @TheStreamCode');
 
 const workflowPath = path.join(ROOT, '.github/workflows/ci.yml');
 if (existsSync(workflowPath)) {
