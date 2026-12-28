@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.9.0] - 2026-12-28
+
+### Changed
+
+- DSH `0.4.0-rc.1` compatibility: `engines.dsh` is now `^0.4.0-rc.1`, the upstream semantic-token snapshot is refreshed from DSH 0.4's theme stylesheet, and documentation targets the 0.4 Web UI.
+- CI workflows use `actions/checkout@v7` and `actions/setup-node@v7`.
+
 ## [1.8.1] - 2026-12-21
 
 ### Fixed

@@ -25,12 +25,12 @@ All four previews are illustrative renders with sample English content. No perso
 
 | | |
 | --- | --- |
-| Package | `@thestreamcode/dsh-abyssal-whale` 1.8.1 |
+| Package | `@thestreamcode/dsh-abyssal-whale` 1.9.0 |
 | Type | DeepSeek Harness theme plugin bundle (Client UI + no-op Host seat) |
 | Style | Static pixel art, Light and Dark, follows the DSH Appearance setting |
 | Dark scheme | True black `#000000`, OLED-first, cobalt glow |
 | Light scheme | Warm paper surfaces, sea-glass ink, no pure white, no glow |
-| Compatibility | DSH `0.3.0-rc.4`, audited against packaged sources; visual review tracked in [`visual-qa.md`](visual-qa.md) |
+| Compatibility | DSH `0.4.0-rc.1`, audited against packaged sources; visual review tracked in [`visual-qa.md`](visual-qa.md) |
 | Runtime dependencies | None |
 | Network calls | None |
 
@@ -82,7 +82,7 @@ Light: warm paper, ink text and low-glare highlights. No surface reaches `#fffff
 | Sea-glass accent, links, deep accents | `#2f6f72`, `#24565a`, `#1f5a5e` |
 | Success, warning (sand/gold), error, done | `#1b7a4e`, `#8a5a12`, `#a72a3b`, `#6b4fc8` |
 
-Main semantic text/background, syntax and `label-dimmed` pairs are checked against WCAG AA in both schemes by the test suite. In DSH 0.3.0-rc.4 the host also uses `label-dimmed` for input placeholders, so the token is the dimmest label role in each palette while still meeting 4.5:1 on the main surfaces.
+Main semantic text/background, syntax and `label-dimmed` pairs are checked against WCAG AA in both schemes by the test suite. In DSH 0.4.0-rc.1 the host also uses `label-dimmed` for input placeholders, so the token is the dimmest label role in each palette while still meeting 4.5:1 on the main surfaces.
 
 ## Design notes
 

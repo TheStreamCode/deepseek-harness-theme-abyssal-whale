@@ -50,9 +50,9 @@ The full guide, previews, palette tables and design notes are in [docs/GUIDE.md]
 
 ## Requirements and compatibility
 
-- DeepSeek Harness `0.3.0-rc.4` (0.3.x); the package declares `engines.dsh: "^0.3.0-rc.4"`.
+- DeepSeek Harness `0.4.0-rc.1` (0.4.x); the package declares `engines.dsh: "^0.4.0-rc.1"`.
 - Node.js 24 or newer for development only; there are no runtime dependencies and no build step.
-- Compatibility target: DSH `0.3.0-rc.4` Desktop on Windows 11. Other hosts and platforms have not been verified.
+- Compatibility target: DSH `0.4.0-rc.1` Web on Windows 11. Other hosts and platforms have not been verified.
 - The palette uses the documented `ctx.theme.overrideTokens(source, { light, dark })` contract and reads no theme state.
 
 ## Configuration

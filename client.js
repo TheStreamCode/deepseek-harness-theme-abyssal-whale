@@ -6,7 +6,7 @@ window.__ModuleLoader__.load({
     const SOURCE = '@thestreamcode/dsh-abyssal-whale';
     const STYLE_ID = 'dsh-abyssal-whale-style';
 
-    // Public DSH colour tokens, versioned against 0.3.0-rc.4. Every token needs
+    // Public DSH colour tokens, versioned against 0.4.0-rc.1. Every token needs
     // a value for both palettes: DSH picks the half that matches the resolved
     // appearance, so the theme follows Light, Dark and System instead of
     // forcing one scheme.
