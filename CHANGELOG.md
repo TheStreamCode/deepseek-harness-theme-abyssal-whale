@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.9.1] - 2026-12-29
+
+### Changed
+
+- Removed the unnecessary `dsh.client.immediately` stage-one prefetch so the client bundle can run under DSH script isolation.
+- The npm package now includes the repository documents its validation requires (`.github`, `.editorconfig`, `screenshots.json`, `AGENTS.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `TRADEMARKS.md`), so `npm run validate` passes from the unpacked tarball. README notes that the theme occupies the single `conversation.hero.brand.mark` slot.
+
 ## [1.9.0] - 2026-12-28
 
 ### Changed

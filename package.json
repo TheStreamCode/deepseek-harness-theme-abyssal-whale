@@ -1,6 +1,6 @@
 {
   "name": "@thestreamcode/dsh-abyssal-whale",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Pixel-art theme for DeepSeek Harness that follows Appearance: OLED-true black or warm paper ink, with hero whale, chat backdrop and composer halo",
   "type": "module",
   "license": "MIT",
@@ -47,6 +47,13 @@
     "docs",
     "scripts",
     "tests",
+    ".github",
+    ".editorconfig",
+    "screenshots.json",
+    "AGENTS.md",
+    "CODE_OF_CONDUCT.md",
+    "SUPPORT.md",
+    "TRADEMARKS.md",
     "CONTRIBUTING.md",
     "CHANGELOG.md",
     "SECURITY.md",
@@ -68,7 +75,6 @@
     },
     "client": {
       "platform": "web",
-      "immediately": true,
       "inject": [
         "@deepseek-ai/dsh-client-ui-renderer",
         "@deepseek-ai/dsh-client-ui-conversation",

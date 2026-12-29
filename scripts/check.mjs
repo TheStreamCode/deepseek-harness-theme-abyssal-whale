@@ -14,7 +14,7 @@ assert.equal(pkg.license, 'MIT');
 assert.equal(pkg.engines?.dsh, '^0.4.0-rc.1');
 assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml');
 assert.equal(pkg.dsh?.client?.platform, 'web');
-assert.equal(pkg.dsh?.client?.immediately, true);
+assert.equal(pkg.dsh?.client?.immediately, undefined, 'client bundle is not stage-one prefetched');
 assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-conversation'));
 assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-theme'));
 assert.equal(pkg.repository?.url, 'git+https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale.git');

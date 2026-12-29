@@ -54,6 +54,7 @@ The full guide, previews, palette tables and design notes are in [docs/GUIDE.md]
 - Node.js 24 or newer for development only; there are no runtime dependencies and no build step.
 - Compatibility target: DSH `0.4.0-rc.1` Web on Windows 11. Other hosts and platforms have not been verified.
 - The palette uses the documented `ctx.theme.overrideTokens(source, { light, dark })` contract and reads no theme state.
+- The theme occupies the single `conversation.hero.brand.mark` slot; enable one full theme at a time to avoid a single-slot conflict.
 
 ## Configuration
 
